@@ -1,6 +1,7 @@
 package api
 
 import (
+	"gitee.com/starlink-world/astro-im/internal/logic/domain/friend"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/message/service"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/user"
 	"gitee.com/starlink-world/astro-im/internal/logic/reqs"
@@ -64,5 +65,34 @@ func SearchFriend(ctx *gin.Context) {
 		Code: http.StatusOK,
 		Msg:  http.StatusText(http.StatusOK),
 		Data: data,
+	})
+}
+
+// @Summary  添加好友
+// @Description
+// @Tags     好友
+// @Param    json  body  reqs.AddFriendReq  true  "请求体"
+// @Produce  json
+// @Success  200   {object}  reqs.GeneralRes "成功"
+// @Failure  400   {string}  string          "参数错误"
+// @Failure  500   {string}  string          "服务错误"
+// @Router   /v1/friend/add [POST]
+func AddFriend(ctx *gin.Context) {
+	var req reqs.AddFriendReq
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		validate.HandleValidatorError(ctx, err)
+		return
+	}
+
+	err := friend.AddFriend(req)
+	if err != nil {
+		ctx.AbortWithError(http.StatusOK, err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, reqs.GeneralRes{
+		Code: http.StatusOK,
+		Msg:  http.StatusText(http.StatusOK),
+		Data: true,
 	})
 }

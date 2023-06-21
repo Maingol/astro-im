@@ -29,3 +29,22 @@ func (*repo) Search(email string) (*User, error) {
 	}
 	return &user, nil
 }
+
+// GetUserInfoByUUID 根据uuid获取用户信息
+func (*repo) GetUserInfoByUUID(uuid string) (*User, error) {
+	user := User{}
+	db := config.GlobalConf.MysqlConn
+	sqlFunc := func(tx *gorm.DB) *gorm.DB {
+		return tx.First(&user, "uuid = ?", uuid)
+	}
+	err := sqlFunc(db).Error
+	if err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return nil, errors.Wrap(config.ApiErrUserNotFound, err.Error())
+		} else {
+			sqlStr := db.ToSQL(sqlFunc)
+			return nil, errors.Wrapf(config.ApiErrServer, "[提示]sql语句执行出错 sql内容：{ %s }\n[详情]%v\n", sqlStr, err)
+		}
+	}
+	return &user, nil
+}

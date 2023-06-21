@@ -10,10 +10,11 @@ type ApiError struct {
 }
 
 var (
-	ApiErrBadRequest   = NewApiErrorWithData(400, http.StatusText(400), false)
-	ApiErrServer       = NewApiErrorWithData(500, http.StatusText(500), false)
-	ApiErrAuthFailed   = NewApiError(100001, "login authentication failed")
-	ApiErrUserNotFound = NewApiError(100002, "user not found")
+	ApiErrBadRequest      = NewApiErrorWithData(400, http.StatusText(400), false)
+	ApiErrServer          = NewApiErrorWithData(500, http.StatusText(500), false)
+	ApiErrAuthFailed      = NewApiError(100001, "login authentication failed")
+	ApiErrUserNotFound    = NewApiError(100002, "user not found")
+	ApiErrAlreadyIsFriend = NewApiError(100003, "already is friend")
 )
 
 // 有了这个接口，则ApiError变为error类型

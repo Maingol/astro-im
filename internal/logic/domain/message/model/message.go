@@ -18,24 +18,3 @@ type Message struct {
 	SendTime  time.Time // 消息发送时间
 	Status    int32     // 创建时间
 }
-
-//func (m *Message) MessageToPB() *pb.Message {
-//	return &pb.Message{
-//		Code:     m.Code,
-//		Content:  m.Content,
-//		Seq:      m.Seq,
-//		SendTime: util.UnixMilliTime(m.SendTime),
-//		Status:   pb.MessageStatus(m.Status),
-//	}
-//}
-//
-//func MessagesToPB(messages []Message) []*pb.Message {
-//	pbMessages := make([]*pb.Message, 0, len(messages))
-//	for i := range messages {
-//		pbMessage := messages[i].MessageToPB()
-//		if pbMessages != nil {
-//			pbMessages = append(pbMessages, pbMessage)
-//		}
-//	}
-//	return pbMessages
-//}

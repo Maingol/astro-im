@@ -25,6 +25,8 @@ func InitRouter(r *gin.Engine) {
 		v1.POST("/chat/send/one", api.SendMessageToFriend)
 		// 搜索用户（前端添加好友前执行）
 		v1.POST("/friend/search", api.SearchFriend)
+		// 添加好友
+		v1.POST("/friend/add", api.AddFriend)
 
 	}
 }
