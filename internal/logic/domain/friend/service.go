@@ -78,3 +78,73 @@ func AddFriend(req reqs.AddFriendReq) error {
 
 	return nil
 }
+
+// AgreeAddFriend 同意添加好友
+func AgreeAddFriend(req reqs.AcceptFriendApplyReq) error {
+	// 获取申请者的好友信息
+	friend, err := Repo.Get(req.SenderUUID, req.TargetUUID)
+	if err != nil {
+		return err
+	}
+	if friend == nil {
+		return errors.Wrapf(config.ApiErrBadRequest, "[提示] 未找到对应的申请信息")
+	}
+	if friend.Status == FriendStatusAgree {
+		return nil
+	}
+
+	// 更新申请者的好友信息
+	now := time.Now()
+	friend.Status = FriendStatusAgree
+	friend.UpdateTime = now
+	err = Repo.Save(friend)
+	if err != nil {
+		return err
+	}
+
+	// 添加接受者的好友信息
+	err = Repo.Save(&Friend{
+		UserId:     req.TargetUUID,
+		FriendId:   req.SenderUUID,
+		Remarks:    req.Remarks,
+		Status:     FriendStatusAgree,
+		CreateTime: now,
+		UpdateTime: now,
+	})
+	if err != nil {
+		return err
+	}
+
+	resp, err := user.Repo.GetUserInfoByUUID(req.TargetUUID)
+	if err != nil {
+		return err
+	}
+
+	nickName := resp.Name
+	if resp.Name == "" {
+		nickName = resp.Email
+	}
+
+	content, err := proto.Marshal(&pb.AgreeAddFriendPush{
+		FriendId:  req.TargetUUID,
+		Nickname:  nickName,
+		AvatarUrl: resp.Image,
+	})
+
+	nowMili := now.UnixMilli()
+	message := pb.Message{
+		Code:     int32(pb.PushCode_PC_AGREE_ADD_FRIEND),
+		Content:  content,
+		SendTime: nowMili,
+	}
+
+	// 获取设备对应的TCP连接
+	conn := connect.GetConn(req.SenderUUID)
+	if conn == nil {
+		// 消息发送者不在线
+		return nil
+	}
+
+	conn.Send(pb.PackageType_PT_MESSAGE, nowMili, &message, nil)
+	return nil
+}

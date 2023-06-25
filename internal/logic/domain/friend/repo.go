@@ -30,7 +30,7 @@ func (*repo) Get(SenderUUID, TargetUUID string) (*Friend, error) {
 	return &friend, nil
 }
 
-// Save 添加好友
+// Save 保存好友信息
 func (*repo) Save(friend *Friend) error {
 	db := config.GlobalConf.MysqlConn
 	sqlFunc := func(tx *gorm.DB) *gorm.DB {

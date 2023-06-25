@@ -96,3 +96,32 @@ func AddFriend(ctx *gin.Context) {
 		Data: true,
 	})
 }
+
+// @Summary  同意好友申请
+// @Description
+// @Tags     好友
+// @Param    json  body  reqs.AcceptFriendApplyReq  true  "请求体"
+// @Produce  json
+// @Success  200   {object}  reqs.GeneralRes "成功"
+// @Failure  400   {string}  string          "参数错误"
+// @Failure  500   {string}  string          "服务错误"
+// @Router   /v1/friend/accept [POST]
+func AcceptFriendApply(ctx *gin.Context) {
+	var req reqs.AcceptFriendApplyReq
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		validate.HandleValidatorError(ctx, err)
+		return
+	}
+
+	err := friend.AgreeAddFriend(req)
+	if err != nil {
+		ctx.AbortWithError(http.StatusOK, err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, reqs.GeneralRes{
+		Code: http.StatusOK,
+		Msg:  http.StatusText(http.StatusOK),
+		Data: true,
+	})
+}

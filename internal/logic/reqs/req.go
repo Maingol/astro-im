@@ -30,3 +30,9 @@ type AddFriendReq struct {
 	Remarks    string `json:"remarks"`                             // 备注昵称
 	Reason     string `json:"reason"`                              // 申请理由
 }
+
+type AcceptFriendApplyReq struct {
+	SenderUUID string `json:"sender_uuid" binding:"required,uuid"` // 好友请求发送者的uuid
+	TargetUUID string `json:"target_uuid" binding:"required"`      // 好友请求接收者的uuid
+	Remarks    string `json:"remarks"`                             // 备注昵称
+}
