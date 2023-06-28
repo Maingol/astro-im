@@ -17,6 +17,16 @@ type User struct {
 	IsDel        int    `json:"is_del"`         // 0 正常 1 已注销
 }
 
+type MoreInfoUser struct {
+	UUID    string `json:"uuid"`
+	Email   string `json:"email"`
+	Image   string `json:"image"`
+	Name    string `json:"name"`
+	Extra   string `json:"extra"`
+	Remarks string `json:"remarks"`
+	Updated int64  `json:"updated"`
+}
+
 func (User) TableName() string {
 	return "user"
 }
