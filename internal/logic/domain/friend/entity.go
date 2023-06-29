@@ -3,8 +3,9 @@ package friend
 import "time"
 
 const (
-	FriendStatusApply = 0 // 申请
-	FriendStatusAgree = 1 // 同意
+	FriendStatusApply  = 0 // 待验证
+	FriendStatusAgreed = 1 // 好友申请被接受
+	FriendStatusAgree  = 2 // 接受好友申请
 )
 
 type Friend struct {
@@ -12,6 +13,7 @@ type Friend struct {
 	UserId     string
 	FriendId   string
 	Remarks    string
+	Reason     string
 	Extra      string
 	Status     int
 	CreateTime time.Time

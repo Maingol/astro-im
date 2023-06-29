@@ -31,6 +31,8 @@ func InitRouter(r *gin.Engine) {
 		v1.POST("/friend/accept", api.AcceptFriendApply)
 		// 获取好友列表
 		v1.POST("/friend/list", api.GetFriendList)
+		// 获取好友申请列表
+		v1.POST("/friend/apply/list", api.GetFriendApplyList)
 
 	}
 }

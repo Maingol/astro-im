@@ -2,6 +2,7 @@ package friend
 
 import (
 	"gitee.com/starlink-world/astro-im/config"
+	"gitee.com/starlink-world/astro-im/internal/logic/reqs"
 	"github.com/pkg/errors"
 
 	"gorm.io/gorm"
@@ -41,4 +42,56 @@ func (*repo) Save(friend *Friend) error {
 		return errors.Wrapf(config.ApiErrServer, "[提示]sql语句执行出错 sql内容：{ %s }\n[详情]%v\n", sqlStr, err)
 	}
 	return nil
+}
+
+// GetFriends 获取好友列表
+func (*repo) GetFriends(uuid string) ([]*reqs.GetFriendListResOne, error) {
+	db := config.GlobalConf.MysqlConn
+	var friends []*reqs.GetFriendListResOne
+	sqlFunc := func(tx *gorm.DB) *gorm.DB {
+		return tx.Raw(`
+			SELECT name,email,"" as extra,"" as remarks,image,uuid,updated
+			FROM user WHERE uuid=?
+			UNION ALL
+			SELECT t2.name,t2.email,t1.extra,t1.remarks,t2.image,t2.uuid,t2.updated
+			FROM friend AS t1
+			JOIN user t2 ON t1.friend_id=t2.uuid
+			WHERE t1.user_id=? and t2.is_del=0 and (t1.status=1 or t1.status=2)`, uuid, uuid).Scan(&friends)
+	}
+	err := sqlFunc(db).Error
+	if err != nil {
+		sqlStr := db.ToSQL(sqlFunc)
+		return nil, errors.Wrapf(config.ApiErrServer, "[提示]sql语句执行出错 sql内容：{ %s }\n[详情]%v\n", sqlStr, err)
+	}
+	return friends, nil
+}
+
+// GetFriendsApply 获取好友申请列表
+func (*repo) GetFriendsApply(uuid string) ([]*reqs.GetFriendApplyListResOne, error) {
+	db := config.GlobalConf.MysqlConn
+	var friends []*reqs.GetFriendApplyListResOne
+	/*
+		加上条件and (t1.status=0 or t1.status=1)，则表示只查好友申请记录，0是待验证，1是好友申请被接受
+		direction为0表示别人申请添加”我“为好友的记录，应查询用户user_id的信息;direction为1表示”我“申请添加别人为好友的记录，应查询用户friend_id的信息
+		别人申请添加”我“为好友的记录，在前端显示包括3种状态：接受、已过期、已添加
+		”我“申请添加别人为好友的记录，在前端显示包括种状态：待验证、已过期、已添加
+	*/
+	sqlFunc := func(tx *gorm.DB) *gorm.DB {
+		return tx.Raw(`
+			SELECT 0 as direction,t2.name,t2.email,t1.reason,t1.status,t2.image,t2.uuid,UNIX_TIMESTAMP(t1.create_time) as create_time
+			FROM friend AS t1
+			JOIN user t2 ON t1.user_id=t2.uuid
+			WHERE t1.friend_id=? and t2.is_del=0 and (t1.status=0 or t1.status=1)
+			UNION ALL
+			SELECT 1 as direction,t2.name,t2.email,t1.reason,t1.status,t2.image,t2.uuid,UNIX_TIMESTAMP(t1.create_time) as create_time
+			FROM friend AS t1
+			JOIN user t2 ON t1.friend_id=t2.uuid
+			WHERE t1.user_id=? and t2.is_del=0 and (t1.status=0 or t1.status=1)`, uuid, uuid).Scan(&friends)
+	}
+	err := sqlFunc(db).Error
+	if err != nil {
+		sqlStr := db.ToSQL(sqlFunc)
+		return nil, errors.Wrapf(config.ApiErrServer, "[提示]sql语句执行出错 sql内容：{ %s }\n[详情]%v\n", sqlStr, err)
+	}
+	return friends, nil
 }

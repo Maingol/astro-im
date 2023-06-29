@@ -35,6 +35,7 @@ func AddFriend(req reqs.AddFriendReq) error {
 		UserId:     req.SenderUUID,
 		FriendId:   req.TargetUUID,
 		Remarks:    req.Remarks,
+		Reason:     req.Reason,
 		Status:     FriendStatusApply,
 		CreateTime: now,
 		UpdateTime: now,
@@ -89,13 +90,13 @@ func AgreeAddFriend(req reqs.AcceptFriendApplyReq) error {
 	if friend == nil {
 		return errors.Wrapf(config.ApiErrBadRequest, "[提示] 未找到对应的申请信息")
 	}
-	if friend.Status == FriendStatusAgree {
+	if friend.Status != FriendStatusApply {
 		return nil
 	}
 
 	// 更新申请者的好友信息
 	now := time.Now()
-	friend.Status = FriendStatusAgree
+	friend.Status = FriendStatusAgreed
 	friend.UpdateTime = now
 	err = Repo.Save(friend)
 	if err != nil {
@@ -147,4 +148,14 @@ func AgreeAddFriend(req reqs.AcceptFriendApplyReq) error {
 
 	conn.Send(pb.PackageType_PT_MESSAGE, nowMili, &message, nil)
 	return nil
+}
+
+// GetFriendsInfo 获取好友列表
+func GetFriendsInfo(req reqs.GetFriendListReq) ([]*reqs.GetFriendListResOne, error) {
+	return Repo.GetFriends(req.UUID)
+}
+
+// GetFriendsInfo 获取好友申请列表
+func GetFriendsApplyInfo(req reqs.GetFriendApplyListReq) ([]*reqs.GetFriendApplyListResOne, error) {
+	return Repo.GetFriendsApply(req.UUID)
 }

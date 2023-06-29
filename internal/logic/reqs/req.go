@@ -27,8 +27,8 @@ type SearchFriendRes struct {
 type AddFriendReq struct {
 	SenderUUID string `json:"sender_uuid" binding:"required,uuid"` // 好友请求发送者的uuid
 	TargetUUID string `json:"target_uuid" binding:"required,uuid"` // 好友请求接收者的uuid
-	Remarks    string `json:"remarks"`                             // 备注昵称
-	Reason     string `json:"reason"`                              // 申请理由
+	Remarks    string `json:"remarks" binding:"lte=20"`            // 备注昵称
+	Reason     string `json:"reason" binding:"lte=200"`            // 申请理由
 }
 
 type AcceptFriendApplyReq struct {
@@ -39,4 +39,29 @@ type AcceptFriendApplyReq struct {
 
 type GetFriendListReq struct {
 	UUID string `json:"uuid" binding:"required,uuid"`
+}
+
+type GetFriendListResOne struct {
+	UUID    string `json:"uuid"`
+	Email   string `json:"email"`
+	Image   string `json:"image"`
+	Name    string `json:"name"`
+	Extra   string `json:"extra"`
+	Remarks string `json:"remarks"`
+	Updated int64  `json:"updated"`
+}
+
+type GetFriendApplyListReq struct {
+	UUID string `json:"uuid" binding:"required,uuid"`
+}
+
+type GetFriendApplyListResOne struct {
+	Direction  int    `json:"direction"` // 0表示别人申请添加”我“为好友的记录，1表示”我“申请添加别人为好友的记录
+	UUID       string `json:"uuid"`
+	Email      string `json:"email"`
+	Image      string `json:"image"`
+	Name       string `json:"name"`
+	Reason     string `json:"reason"`
+	Status     int    `json:"status"`      // 0:待验证 1:好友申请被接受
+	CreateTime int64  `json:"create_time"` // 好友申请发起的时间戳(秒级)
 }

@@ -30,8 +30,3 @@ func SearchFriendByEmail(req reqs.SearchFriendReq) (*reqs.SearchFriendRes, error
 
 	return res, nil
 }
-
-// GetFriendsInfo 获取好友列表
-func GetFriendsInfo(req reqs.GetFriendListReq) ([]*MoreInfoUser, error) {
-	return Repo.GetFriends(req.UUID)
-}
