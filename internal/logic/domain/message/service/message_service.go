@@ -5,9 +5,9 @@ import (
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/message/model"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/message/repo"
 	"gitee.com/starlink-world/astro-im/internal/logic/reqs"
-	//"gitee.com/starlink-world/astro-im/pkg/logger"
+	"github.com/sony/sonyflake"
+
 	"gitee.com/starlink-world/astro-im/pkg/proto/pb"
-	//"go.uber.org/zap"
 	"time"
 )
 
@@ -44,7 +44,16 @@ func SendToUser(req reqs.SendMessageToFriendReq, isPersist bool) error {
 
 		msg.Seq = seq
 
+		snowflake := sonyflake.NewSonyflake(sonyflake.Settings{})
+		id, err := snowflake.NextID()
+		if err != nil {
+			return err
+		}
+
+		msg.MessageId = int64(id)
+
 		selfMessage := model.Message{
+			MessageId: int64(id),
 			FromUuid:  req.FromUuid,
 			ToUuid:    req.ReceiverUuid,
 			RequestId: nowMili,
@@ -61,13 +70,22 @@ func SendToUser(req reqs.SendMessageToFriendReq, isPersist bool) error {
 	}
 
 	// 获取设备对应的TCP连接
-	conn := connect.GetConn(req.ReceiverUuid)
-	if conn == nil {
+	sConn := connect.GetConn(req.FromUuid)
+	if sConn == nil {
 		// 消息接收者不在线
 		return nil
 	}
 
-	conn.Send(pb.PackageType_PT_MESSAGE, nowMili, msg, nil)
+	sConn.Send(pb.PackageType_PT_MESSAGE, nowMili, msg, nil)
+
+	// 获取设备对应的TCP连接
+	rConn := connect.GetConn(req.ReceiverUuid)
+	if rConn == nil {
+		// 消息接收者不在线
+		return nil
+	}
+
+	rConn.Send(pb.PackageType_PT_MESSAGE, nowMili, msg, nil)
 
 	return nil
 }

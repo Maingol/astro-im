@@ -25,7 +25,7 @@ func AddFriend(req reqs.AddFriendReq) error {
 		if friend.Status == FriendStatusApply {
 			return nil
 		}
-		if friend.Status == FriendStatusAgree {
+		if friend.Status == FriendStatusAgree || friend.Status == FriendStatusAgreed {
 			return errors.Wrap(config.ApiErrAlreadyIsFriend, "[提示]对方已经是自己的好友")
 		}
 	}
@@ -67,6 +67,8 @@ func AddFriend(req reqs.AddFriendReq) error {
 		Content:  content,
 		SendTime: nowMili,
 	}
+
+	// todo 保存好友申请的消息
 
 	// 获取设备对应的TCP连接
 	conn := connect.GetConn(req.TargetUUID)

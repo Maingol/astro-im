@@ -27,7 +27,7 @@ func LoggerToFile() gin.HandlerFunc {
 		blw := &CustomResponseWriter{body: bytes.NewBufferString(""), ResponseWriter: c.Writer}
 		c.Writer = blw
 
-		// 请求参数
+		// 请求参数  必须放在c.Next()之前
 		reqParams := make(map[string]interface{})
 		util.RequestParams(c.Request, reqParams)
 

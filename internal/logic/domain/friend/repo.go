@@ -74,16 +74,16 @@ func (*repo) GetFriendsApply(uuid string) ([]*reqs.GetFriendApplyListResOne, err
 		加上条件and (t1.status=0 or t1.status=1)，则表示只查好友申请记录，0是待验证，1是好友申请被接受
 		direction为0表示别人申请添加”我“为好友的记录，应查询用户user_id的信息;direction为1表示”我“申请添加别人为好友的记录，应查询用户friend_id的信息
 		别人申请添加”我“为好友的记录，在前端显示包括3种状态：接受、已过期、已添加
-		”我“申请添加别人为好友的记录，在前端显示包括种状态：待验证、已过期、已添加
+		”我“申请添加别人为好友的记录，在前端显示包括3种状态：待验证、已过期、已添加
 	*/
 	sqlFunc := func(tx *gorm.DB) *gorm.DB {
 		return tx.Raw(`
-			SELECT 0 as direction,t2.name,t2.email,t1.reason,t1.status,t2.image,t2.uuid,UNIX_TIMESTAMP(t1.create_time) as create_time
+			SELECT 0 as direction,t2.name,t2.email,t1.reason,t1.status,t2.image,t2.uuid,UNIX_TIMESTAMP(t1.create_time)*1000 as create_time
 			FROM friend AS t1
 			JOIN user t2 ON t1.user_id=t2.uuid
 			WHERE t1.friend_id=? and t2.is_del=0 and (t1.status=0 or t1.status=1)
 			UNION ALL
-			SELECT 1 as direction,t2.name,t2.email,t1.reason,t1.status,t2.image,t2.uuid,UNIX_TIMESTAMP(t1.create_time) as create_time
+			SELECT 1 as direction,t2.name,t2.email,t1.reason,t1.status,t2.image,t2.uuid,UNIX_TIMESTAMP(t1.create_time)*1000 as create_time
 			FROM friend AS t1
 			JOIN user t2 ON t1.friend_id=t2.uuid
 			WHERE t1.user_id=? and t2.is_del=0 and (t1.status=0 or t1.status=1)`, uuid, uuid).Scan(&friends)
