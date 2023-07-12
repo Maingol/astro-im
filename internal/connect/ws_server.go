@@ -3,8 +3,12 @@ package connect
 import (
 	"fmt"
 	"gitee.com/starlink-world/astro-im/config"
+	"gitee.com/starlink-world/astro-im/pkg/util"
 	"go.uber.org/zap"
+	"io"
 	"net/http"
+	"strings"
+	"time"
 
 	"gitee.com/starlink-world/astro-im/pkg/logger"
 	"github.com/gorilla/websocket"
@@ -42,7 +46,7 @@ func handleWebSocketConnection(w http.ResponseWriter, r *http.Request) {
 	upgrader.CheckOrigin = func(r *http.Request) bool {
 		isPass, err := Auth(uuid, token, source)
 		if err != nil {
-			logger.Error("[handleWebSocketConnection] Auth err", zap.Error(err))
+			logger.Error("[handleWebSocketConnection] Auth err", zap.String("uuid", uuid), zap.Error(err))
 		}
 		return isPass
 	}
@@ -63,79 +67,66 @@ func handleWebSocketConnection(w http.ResponseWriter, r *http.Request) {
 
 	SetConn(uuid, wc)
 
+	DoConn(wc)
+
+	//for {
+	//	messageType, message, err := conn.ReadMessage()
+	//	if err != nil {
+	//		// Check if client has closed connection
+	//		if websocket.IsCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
+	//			fmt.Println("WebSocket connection closed by client:", err)
+	//		} else {
+	//			fmt.Println("Failed to read message from WebSocket:", err)
+	//		}
+	//		return
+	//	}
+	//
+	//	fmt.Println("Received message:", string(message))
+	//
+	//	err = conn.WriteMessage(messageType, message)
+	//	if err != nil {
+	//		fmt.Println("Failed to write message:", err)
+	//		return
+	//	}
+	//}
+}
+
+// DoConn 处理连接
+func DoConn(wc *WsConn) {
+	defer util.RecoverPanic(logger.Logger)
+
 	for {
-		messageType, message, err := conn.ReadMessage()
+		err := wc.WS.SetReadDeadline(time.Now().Add(12 * time.Minute))
 		if err != nil {
-			// Check if client has closed connection
-			if websocket.IsCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
-				fmt.Println("WebSocket connection closed by client:", err)
-			} else {
-				fmt.Println("Failed to read message from WebSocket:", err)
-			}
+			HandleReadErr(wc, err)
+			return
+		}
+		_, data, err := wc.WS.ReadMessage()
+		if err != nil {
+			HandleReadErr(wc, err)
 			return
 		}
 
-		fmt.Println("Received message:", string(message))
-
-		err = conn.WriteMessage(messageType, message)
-		if err != nil {
-			fmt.Println("Failed to write message:", err)
-			return
-		}
+		wc.HandleMessage(data)
 	}
 }
 
-//func wsHandler(w http.ResponseWriter, r *http.Request) {
-//	wsConn, err := upgrader.Upgrade(w, r, nil)
-//	if err != nil {
-//		logger.Sugar.Error(err)
-//		return
-//	}
-//
-//	conn := &Conn{
-//		CoonType: ConnTypeWS,
-//		WS:       wsConn,
-//	}
-//	DoConn(conn)
-//}
-//
-//// DoConn 处理连接
-//func DoConn(conn *Conn) {
-//	defer util.RecoverPanic()
-//
-//	for {
-//		err := conn.WS.SetReadDeadline(time.Now().Add(12 * time.Minute))
-//		if err != nil {
-//			HandleReadErr(conn, err)
-//			return
-//		}
-//		_, data, err := conn.WS.ReadMessage()
-//		if err != nil {
-//			HandleReadErr(conn, err)
-//			return
-//		}
-//
-//		conn.HandleMessage(data)
-//	}
-//}
-//
-//// HandleReadErr 读取conn错误
-//func HandleReadErr(conn *Conn, err error) {
-//	logger.Logger.Debug("read tcp error：", zap.Int64("user_id", conn.UserId),
-//		zap.Int64("device_id", conn.DeviceId), zap.Error(err))
-//	str := err.Error()
-//	// 服务器主动关闭连接
-//	if strings.HasSuffix(str, "use of closed network connection") {
-//		return
-//	}
-//
-//	conn.Close()
-//	// 客户端主动关闭连接或者异常程序退出
-//	if err == io.EOF {
-//		return
-//	}
-//	// SetReadDeadline 之后，超时返回的错误
-//	if strings.HasSuffix(str, "i/o timeout") {
-//		return
-//	}
-//}
+// HandleReadErr 读取conn错误
+func HandleReadErr(wc *WsConn, err error) {
+	logger.Debug("ws read error：", zap.String("uuid", wc.Uuid), zap.Error(err))
+	str := err.Error()
+	// 服务器主动关闭连接
+	if strings.HasSuffix(str, "use of closed network connection") {
+		return
+	}
+
+	wc.Close()
+	// 客户端主动关闭连接或者异常程序退出
+	if err == io.EOF {
+		return
+	}
+	// SetReadDeadline 之后，超时返回的错误
+	if strings.HasSuffix(str, "i/o timeout") {
+		return
+	}
+}

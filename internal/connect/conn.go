@@ -2,23 +2,17 @@ package connect
 
 import (
 	"gitee.com/starlink-world/astro-im/config"
+	"gitee.com/starlink-world/astro-im/internal/logic/domain/message/repo"
 	"gitee.com/starlink-world/astro-im/pkg/logger"
 	"gitee.com/starlink-world/astro-im/pkg/proto/pb"
 	"go.uber.org/zap"
 
-	//"gim/config"
-	//"gim/pkg/grpclib"
-	//"gim/pkg/logger"
-	//"gim/pkg/protocol/pb"
-	//"gim/pkg/rpc"
 	"sync"
 	"time"
 
 	//"google.golang.org/grpc/status"
-	"google.golang.org/protobuf/proto"
-	//
-	//"github.com/alberliu/gn"
 	"github.com/gorilla/websocket"
+	"google.golang.org/protobuf/proto"
 )
 
 type WsConn struct {
@@ -61,38 +55,28 @@ func (c *WsConn) Close() error {
 //}
 
 // HandleMessage 消息处理
-//func (c *Conn) HandleMessage(bytes []byte) {
-//	var input = new(pb.Input)
-//	err := proto.Unmarshal(bytes, input)
-//	if err != nil {
-//		logger.Logger.Error("unmarshal error", zap.Error(err), zap.Int("len", len(bytes)))
-//		return
-//	}
-//	logger.Logger.Debug("HandleMessage", zap.Any("input", input))
-//
-//	// 对未登录的用户进行拦截
-//	if input.Type != pb.PackageType_PT_SIGN_IN && c.UserId == 0 {
-//		// 应该告诉用户没有登录
-//		return
-//	}
-//
-//	switch input.Type {
-//	case pb.PackageType_PT_SIGN_IN:
-//		c.SignIn(input)
-//	case pb.PackageType_PT_SYNC:
-//		c.Sync(input)
-//	case pb.PackageType_PT_HEARTBEAT:
-//		c.Heartbeat(input)
-//	case pb.PackageType_PT_MESSAGE:
-//		// client发来的正常的消息都要先发送给logic服务，最后由本connect服务的DeliverMessage方法进行处理
-//		// 所以这里只处理client应用级的ack消息
-//		c.MessageACK(input)
-//	case pb.PackageType_PT_SUBSCRIBE_ROOM:
-//		c.SubscribedRoom(input)
-//	default:
-//		logger.Logger.Error("handler switch other")
-//	}
-//}
+func (c *WsConn) HandleMessage(bytes []byte) {
+	var input = new(pb.Input)
+	err := proto.Unmarshal(bytes, input)
+	if err != nil {
+		logger.Error("unmarshal error", zap.Error(err), zap.Int("len", len(bytes)))
+		return
+	}
+	logger.Debug("HandleMessage", zap.Any("input", input))
+
+	// 对未登录的用户进行拦截
+	if input.Type != pb.PackageType_PT_SIGN_IN && c.Uuid == "" {
+		// 应该告诉用户没有登录
+		return
+	}
+
+	switch input.Type {
+	case pb.PackageType_PT_MESSAGE:
+		c.MessageACK(input)
+	default:
+		logger.Error("handler switch other")
+	}
+}
 
 // Send 下发消息
 func (c *WsConn) Send(pt pb.PackageType, requestId int64, message proto.Message, apiErr *config.ApiError) {
@@ -190,24 +174,22 @@ func (c *WsConn) Send(pt pb.PackageType, requestId int64, message proto.Message,
 //
 //	logger.Sugar.Infow("heartbeat", "device_id", c.DeviceId, "user_id", c.UserId)
 //}
-//
-//// MessageACK 消息收到回执
-//func (c *Conn) MessageACK(input *pb.Input) {
-//	var messageACK pb.MessageACK
-//	err := proto.Unmarshal(input.Data, &messageACK)
-//	if err != nil {
-//		logger.Sugar.Error(err)
-//		return
-//	}
-//
-//	_, _ = rpc.GetLogicIntClient().MessageACK(grpclib.ContextWithRequestId(context.TODO(), input.RequestId), &pb.MessageACKReq{
-//		UserId:      c.UserId,
-//		DeviceId:    c.DeviceId,
-//		DeviceAck:   messageACK.DeviceAck,
-//		ReceiveTime: messageACK.ReceiveTime,
-//	})
-//}
-//
+
+// MessageACK 消息收到回执
+func (c *WsConn) MessageACK(input *pb.Input) {
+	var messageACK pb.MessageACK
+	err := proto.Unmarshal(input.Data, &messageACK)
+	if err != nil {
+		logger.Error("[MessageACK] proto.Unmarshal err", zap.Error(err))
+		return
+	}
+
+	if err = repo.DeviceACKRepo.Set(c.Uuid, messageACK.Target, messageACK.DeviceAck); err != nil {
+		logger.Error("[MessageACK] DeviceACKRepo.Set", zap.Error(err))
+		return
+	}
+}
+
 //// SubscribedRoom 订阅房间
 //func (c *Conn) SubscribedRoom(input *pb.Input) {
 //	var subscribeRoom pb.SubscribeRoomInput
