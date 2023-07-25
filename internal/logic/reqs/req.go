@@ -1,5 +1,7 @@
 package reqs
 
+import "gitee.com/starlink-world/astro-im/pkg/proto/pb"
+
 type GeneralRes struct {
 	Code int         `json:"code"`
 	Msg  string      `json:"msg"`
@@ -64,4 +66,18 @@ type GetFriendApplyListResOne struct {
 	Reason     string `json:"reason"`
 	Status     int    `json:"status"`      // 0:待验证 1:好友申请被接受
 	CreateTime int64  `json:"create_time"` // 好友申请发起的时间戳(秒级)
+}
+
+type GetMsgListReq struct {
+	UUID      string `json:"uuid" binding:"required,uuid"`
+	LastMsgId *int64 `json:"last_msg_id" binding:"required"` // 最后一条消息的唯一id
+}
+
+type GetOfflineMsgListReq struct {
+	UUID string `json:"uuid" binding:"required,uuid"` // 需要拉取离线消息的用户
+}
+
+type GetOfflineMsgRes struct {
+	MsgList []*pb.Message `json:"msg_list"`
+	HasMore bool          `json:"has_more"`
 }

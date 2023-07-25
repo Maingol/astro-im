@@ -12,7 +12,7 @@ import (
 
 // @Summary  发送单聊消息
 // @Description
-// @Tags     单聊
+// @Tags     消息
 // todo 鉴权字段
 // @Param    json  body  reqs.SendMessageToFriendReq  true  "请求体"
 // @Produce  json
@@ -27,7 +27,7 @@ func SendMessageToFriend(ctx *gin.Context) {
 		return
 	}
 
-	if err := service.SendToUser(req, true); err != nil {
+	if err := service.SendToUser(req, false); err != nil {
 		ctx.AbortWithError(http.StatusOK, err)
 		return
 	}
@@ -36,6 +36,60 @@ func SendMessageToFriend(ctx *gin.Context) {
 		Code: http.StatusOK,
 		Msg:  http.StatusText(http.StatusOK),
 		Data: true,
+	})
+}
+
+// @Summary  获取消息列表
+// @Description
+// @Tags     消息
+// @Param    json  body  reqs.GetMsgListReq  true  "请求体"
+// @Produce  json
+// @Success  200   {object}  reqs.GeneralRes "成功"
+// @Failure  400   {string}  string          "参数错误"
+// @Failure  500   {string}  string          "服务错误"
+// @Router   /v1/chat/msg/list [POST]
+func GetMsgList(ctx *gin.Context) {
+	var req reqs.GetMsgListReq
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		validate.HandleValidatorError(ctx, err)
+		return
+	}
+
+	data, err := service.GetMessageList(req)
+	if err != nil {
+		ctx.AbortWithError(http.StatusOK, err)
+		return
+	}
+
+	ctx.Data(http.StatusOK, "application/x-protobuf", data)
+}
+
+// @Summary  获取离线消息（不支持漫游）
+// @Description
+// @Tags     消息
+// @Param    json  body  reqs.GetOfflineMsgListReq  true  "请求体"
+// @Produce  json
+// @Success  200   {object}  reqs.GeneralRes "成功"
+// @Failure  400   {string}  string          "参数错误"
+// @Failure  500   {string}  string          "服务错误"
+// @Router   /v1/chat/msg/offline [POST]
+func GetOfflineMsgList(ctx *gin.Context) {
+	var req reqs.GetOfflineMsgListReq
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		validate.HandleValidatorError(ctx, err)
+		return
+	}
+
+	data, err := service.GetOfflineMsg(req)
+	if err != nil {
+		ctx.AbortWithError(http.StatusOK, err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, reqs.GeneralRes{
+		Code: http.StatusOK,
+		Msg:  http.StatusText(http.StatusOK),
+		Data: data,
 	})
 }
 

@@ -23,6 +23,10 @@ func InitRouter(r *gin.Engine) {
 	{
 		// 发送单聊消息
 		v1.POST("/chat/send/one", api.SendMessageToFriend)
+		// 获取消息列表
+		v1.POST("/chat/msg/list", api.GetMsgList)
+		// 获取离线消息（不支持漫游）
+		v1.POST("/chat/msg/offline", api.GetOfflineMsgList)
 		// 搜索用户（前端添加好友前执行）
 		v1.POST("/friend/search", api.SearchFriend)
 		// 添加好友
@@ -33,6 +37,5 @@ func InitRouter(r *gin.Engine) {
 		v1.POST("/friend/list", api.GetFriendList)
 		// 获取好友申请列表
 		v1.POST("/friend/apply/list", api.GetFriendApplyList)
-
 	}
 }
