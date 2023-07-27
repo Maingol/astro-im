@@ -19,3 +19,43 @@ type Message struct {
 	SendTime  time.Time // 消息发送时间
 	Status    int32     // 创建时间
 }
+
+type GroupNoticeMsgRule struct {
+	Text        string              `json:"text"`
+	Rule        map[string][]string `json:"rule"`
+	GroupName   string              `json:"group_name"`
+	GroupAvatar string              `json:"group_avatar"`
+}
+
+const (
+	ConversationTypeSingle     = 0
+	ConversationTypeGroup      = 1
+	ContentTypeTipNotification = 90
+)
+
+// ProtoMessage 这个结构体序列化后，再转换成[]byte类型，就是message表中content的内容
+type ProtoMessage struct {
+	ConversationType int                 `json:"conversationType"`
+	Direction        int                 `json:"direction"`
+	From             string              `json:"from"`
+	Line             int                 `json:"line"`
+	MessageID        int64               `json:"messageId"`
+	Status           int                 `json:"status"`
+	Target           string              `json:"target"`
+	Timestamp        int64               `json:"timestamp"`
+	Content          ProtoMessageContent `json:"content"`
+}
+
+type ProtoMessageContent struct {
+	Type              int      `json:"type"`
+	Content           string   `json:"content"`
+	SearchableContent string   `json:"searchableContent"`
+	PushContent       string   `json:"pushContent"`
+	BinaryContent     string   `json:"binaryContent"`
+	LocalContent      string   `json:"localContent"`
+	MediaType         int      `json:"mediaType"`
+	RemoteMediaUrl    string   `json:"remoteMediaUrl"`
+	LocalMediaPath    string   `json:"localMediaPath"`
+	MentionedType     int      `json:"mentionedType"`
+	MentionedTargets  []string `json:"mentionedTargets"`
+}

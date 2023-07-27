@@ -20,8 +20,8 @@ type messageService struct{}
 
 var MessageService = new(messageService)
 
-// SendToUser 将消息发送给用户
-func SendToUser(req reqs.SendMessageToFriendReq, isPersist bool) error {
+// SendMessage 将消息发送给用户
+func SendMessage(req reqs.SendMessageReq, isPersist, fromServer bool, msgType pb.PushCode) error {
 	var (
 		seq int64 = 0
 		err error
@@ -56,7 +56,7 @@ func SendToUser(req reqs.SendMessageToFriendReq, isPersist bool) error {
 			FromUuid:  req.FromUuid,
 			ToUuid:    req.ReceiverUuid,
 			RequestId: nowMili,
-			Code:      int32(pb.PushCode_PC_USER_MESSAGE),
+			Code:      int32(msgType),
 			Content:   []byte(req.Content),
 			Seq:       seq,
 			SendTime:  time.Unix(0, nowMili*1000000),
@@ -69,13 +69,14 @@ func SendToUser(req reqs.SendMessageToFriendReq, isPersist bool) error {
 	}
 
 	// 获取发送者对应的ws连接
-	sConn := connect.GetConn(req.FromUuid)
-	if sConn == nil {
-		// 消息发送者不在线，直接返回
-		return nil
+	if !fromServer {
+		sConn := connect.GetConn(req.FromUuid)
+		if sConn == nil {
+			// 消息发送者不在线，直接返回
+			return nil
+		}
+		sConn.Send(pb.PackageType_PT_MESSAGE, nowMili, msg, nil)
 	}
-	sConn.Send(pb.PackageType_PT_MESSAGE, nowMili, msg, nil)
-
 	// 获取接收者对应的ws连接
 	rConn := connect.GetConn(req.ReceiverUuid)
 	if rConn == nil {

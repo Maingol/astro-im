@@ -2,9 +2,11 @@ package api
 
 import (
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/friend"
-	"gitee.com/starlink-world/astro-im/internal/logic/domain/message/service"
+	group_service "gitee.com/starlink-world/astro-im/internal/logic/domain/group/service"
+	message_service "gitee.com/starlink-world/astro-im/internal/logic/domain/message/service"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/user"
 	"gitee.com/starlink-world/astro-im/internal/logic/reqs"
+	"gitee.com/starlink-world/astro-im/pkg/proto/pb"
 	"gitee.com/starlink-world/astro-im/pkg/validate"
 	"github.com/gin-gonic/gin"
 	"net/http"
@@ -14,20 +16,20 @@ import (
 // @Description
 // @Tags     消息
 // todo 鉴权字段
-// @Param    json  body  reqs.SendMessageToFriendReq  true  "请求体"
+// @Param    json  body  reqs.SendMessageReq  true  "请求体"
 // @Produce  json
 // @Success  200   {object}  reqs.GeneralRes "成功"
 // @Failure  400   {string}  string          "参数错误"
 // @Failure  500   {string}  string          "服务错误"
 // @Router   /v1/chat/send/one [POST]
 func SendMessageToFriend(ctx *gin.Context) {
-	var req reqs.SendMessageToFriendReq
+	var req reqs.SendMessageReq
 	if err := ctx.ShouldBindJSON(&req); err != nil {
 		validate.HandleValidatorError(ctx, err)
 		return
 	}
 
-	if err := service.SendToUser(req, false); err != nil {
+	if err := message_service.SendMessage(req, false, false, pb.PushCode_PC_USER_MESSAGE); err != nil {
 		ctx.AbortWithError(http.StatusOK, err)
 		return
 	}
@@ -55,7 +57,7 @@ func GetMsgList(ctx *gin.Context) {
 		return
 	}
 
-	data, err := service.GetMessageList(req)
+	data, err := message_service.GetMessageList(req)
 	if err != nil {
 		ctx.AbortWithError(http.StatusOK, err)
 		return
@@ -80,7 +82,7 @@ func GetOfflineMsgList(ctx *gin.Context) {
 		return
 	}
 
-	data, err := service.GetOfflineMsg(req)
+	data, err := message_service.GetOfflineMsg(req)
 	if err != nil {
 		ctx.AbortWithError(http.StatusOK, err)
 		return
@@ -235,5 +237,34 @@ func GetFriendApplyList(ctx *gin.Context) {
 		Code: http.StatusOK,
 		Msg:  http.StatusText(http.StatusOK),
 		Data: friends,
+	})
+}
+
+// @Summary  创建群组
+// @Description
+// @Tags     群组
+// @Param    json  body  reqs.CreateGroupReq  true  "请求体"
+// @Produce  json
+// @Success  200   {object}  reqs.GeneralRes "成功"
+// @Failure  400   {string}  string          "参数错误"
+// @Failure  500   {string}  string          "服务错误"
+// @Router   /v1/group/create [POST]
+func CreateGroup(ctx *gin.Context) {
+	var req reqs.CreateGroupReq
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		validate.HandleValidatorError(ctx, err)
+		return
+	}
+
+	err := group_service.CreateOneGroup(req)
+	if err != nil {
+		ctx.AbortWithError(http.StatusOK, err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, reqs.GeneralRes{
+		Code: http.StatusOK,
+		Msg:  http.StatusText(http.StatusOK),
+		Data: true,
 	})
 }

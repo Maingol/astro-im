@@ -20,7 +20,7 @@ func (*repo) Get(SenderUUID, TargetUUID string) (*Friend, error) {
 		return tx.First(&friend, "user_id = ? and friend_id = ?", SenderUUID, TargetUUID)
 	}
 	err := sqlFunc(db).Error
-	if err == gorm.ErrRecordNotFound {
+	if err != nil {
 		if err == gorm.ErrRecordNotFound {
 			return nil, nil
 		} else {

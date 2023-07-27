@@ -8,7 +8,7 @@ type GeneralRes struct {
 	Data interface{} `json:"data"`
 }
 
-type SendMessageToFriendReq struct {
+type SendMessageReq struct {
 	FromUuid     string `json:"from_uuid" binding:"required,uuid"`     //发送者uuid
 	ReceiverUuid string `json:"receiver_uuid" binding:"required,uuid"` //接收者uuid
 	Content      string `json:"content" binding:"required"`            //消息内容
@@ -80,4 +80,12 @@ type GetOfflineMsgListReq struct {
 type GetOfflineMsgRes struct {
 	MsgList []*pb.Message `json:"msg_list"`
 	HasMore bool          `json:"has_more"`
+}
+
+type CreateGroupReq struct {
+	OUuid        string   `json:"O_uuid" binding:"required,uuid"` // 群组创建者
+	Members      []string `json:"members"`                        // 群成员，数量必须大于2
+	GroupName    string   `json:"group_name" binding:"required"`  // 群组名称
+	Introduction string   `json:"introduction"`                   // 群简介
+	Extra        string   `json:"extra"`                          // 附加字段
 }

@@ -1,0 +1,41 @@
+package repo
+
+import (
+	"gitee.com/starlink-world/astro-im/config"
+	"gitee.com/starlink-world/astro-im/internal/logic/domain/group/entity"
+	"github.com/pkg/errors"
+	"gorm.io/gorm"
+)
+
+type groupDao struct{}
+
+var GroupDao = new(groupDao)
+
+//// Get 获取群组信息
+//func (*groupDao) Get(groupId int64) (*entity.Group, error) {
+//	var group = entity.Group{Id: groupId}
+//	err := db.DB.First(&group).Error
+//	if err != nil && err != gorm.ErrRecordNotFound {
+//		return nil, gerrors.WrapError(err)
+//	}
+//	if err == gorm.ErrRecordNotFound {
+//		return nil, nil
+//	}
+//	return &group, nil
+//}
+
+// Save 插入一条群组
+func (*groupDao) Save(group *entity.Group) error {
+	db := config.GlobalConf.MysqlConn
+
+	sqlFunc := func(tx *gorm.DB) *gorm.DB {
+		return tx.Save(&group)
+	}
+	err := sqlFunc(db).Error
+	if err != nil {
+		sqlStr := db.ToSQL(sqlFunc)
+		return errors.Wrapf(config.ApiErrServer, "[提示]sql语句执行出错 sql内容：{ %s }\n[详情]%v\n", sqlStr, err)
+	}
+
+	return nil
+}

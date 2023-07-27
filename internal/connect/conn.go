@@ -56,6 +56,10 @@ func (c *WsConn) Close() error {
 
 // HandleMessage 消息处理
 func (c *WsConn) HandleMessage(bytes []byte) {
+	// todo 前端发的旧消息需要改造
+	/*
+	 {"signal":"DISCONNECT","subSignal":"NONE","messageId":0,"content":{"clearSession":1}}
+	*/
 	var input = new(pb.Input)
 	err := proto.Unmarshal(bytes, input)
 	if err != nil {
