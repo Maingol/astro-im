@@ -65,3 +65,13 @@ func CreateOneGroup(req reqs.CreateGroupReq) error {
 
 	return service.SendMessage(sendMsgReq, false, true, pb.PushCode_PC_GROUP_MESSAGE)
 }
+
+// QueryGroupMember 查询群组成员
+func QueryGroupMember(req reqs.QueryGroupMembersReq) ([]reqs.QueryGroupMembersRes, error) {
+	return repo.GroupUserRepo.QueryMembers(req)
+}
+
+// QueryGroupInfo 查询群组信息
+func QueryGroupInfo(req reqs.QueryGroupInfoReq) (*entity.Group, error) {
+	return repo.GroupRepo.Get(req.GUuid)
+}

@@ -11,18 +11,25 @@ type groupDao struct{}
 
 var GroupDao = new(groupDao)
 
-//// Get 获取群组信息
-//func (*groupDao) Get(groupId int64) (*entity.Group, error) {
-//	var group = entity.Group{Id: groupId}
-//	err := db.DB.First(&group).Error
-//	if err != nil && err != gorm.ErrRecordNotFound {
-//		return nil, gerrors.WrapError(err)
-//	}
-//	if err == gorm.ErrRecordNotFound {
-//		return nil, nil
-//	}
-//	return &group, nil
-//}
+// Get 获取群组信息
+func (*groupDao) Get(gUuid string) (*entity.Group, error) {
+	db := config.GlobalConf.MysqlConn
+	var group = entity.Group{}
+
+	sqlFunc := func(tx *gorm.DB) *gorm.DB {
+		return tx.Where("g_uuid=?", gUuid).First(&group)
+	}
+	err := sqlFunc(db).Error
+	if err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return nil, nil
+		}
+		sqlStr := db.ToSQL(sqlFunc)
+		return nil, errors.Wrapf(config.ApiErrServer, "[提示]sql语句执行出错 sql内容：{ %s }\n[详情]%v\n", sqlStr, err)
+	}
+
+	return &group, nil
+}
 
 // Save 插入一条群组
 func (*groupDao) Save(group *entity.Group) error {

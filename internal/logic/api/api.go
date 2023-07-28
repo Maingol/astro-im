@@ -268,3 +268,61 @@ func CreateGroup(ctx *gin.Context) {
 		Data: true,
 	})
 }
+
+// @Summary  查询群组成员
+// @Description
+// @Tags     群组
+// @Param    json  body  reqs.QueryGroupMembersReq  true  "请求体"
+// @Produce  json
+// @Success  200   {object}  reqs.GeneralRes "成功"
+// @Failure  400   {string}  string          "参数错误"
+// @Failure  500   {string}  string          "服务错误"
+// @Router   /v1/group/members/query [POST]
+func QueryGroupMembers(ctx *gin.Context) {
+	var req reqs.QueryGroupMembersReq
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		validate.HandleValidatorError(ctx, err)
+		return
+	}
+
+	data, err := group_service.QueryGroupMember(req)
+	if err != nil {
+		ctx.AbortWithError(http.StatusOK, err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, reqs.GeneralRes{
+		Code: http.StatusOK,
+		Msg:  http.StatusText(http.StatusOK),
+		Data: data,
+	})
+}
+
+// @Summary  查询群组信息
+// @Description
+// @Tags     群组
+// @Param    json  body  reqs.QueryGroupInfoReq  true  "请求体"
+// @Produce  json
+// @Success  200   {object}  reqs.GeneralRes "成功"
+// @Failure  400   {string}  string          "参数错误"
+// @Failure  500   {string}  string          "服务错误"
+// @Router   /v1/group/info/query [POST]
+func QueryGroupInfo(ctx *gin.Context) {
+	var req reqs.QueryGroupInfoReq
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		validate.HandleValidatorError(ctx, err)
+		return
+	}
+
+	data, err := group_service.QueryGroupInfo(req)
+	if err != nil {
+		ctx.AbortWithError(http.StatusOK, err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, reqs.GeneralRes{
+		Code: http.StatusOK,
+		Msg:  http.StatusText(http.StatusOK),
+		Data: data,
+	})
+}

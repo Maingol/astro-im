@@ -3,6 +3,7 @@ package repo
 import (
 	"gitee.com/starlink-world/astro-im/config"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/group/entity"
+	"gitee.com/starlink-world/astro-im/internal/logic/reqs"
 	"github.com/pkg/errors"
 	"gorm.io/gorm"
 )
@@ -47,6 +48,59 @@ var GroupUserRepo = new(groupUserRepo)
 //	}
 //	return &groupUser, nil
 //}
+
+func (*groupUserRepo) QueryMembers(req reqs.QueryGroupMembersReq) ([]reqs.QueryGroupMembersRes, error) {
+	db := config.GlobalConf.MysqlConn
+	querySql := `
+		SELECT t1.user_id,t2.remarks,t3.name,t3.email,t3.image,t1.member_type,t1.updated
+		FROM group_user t1
+		LEFT JOIN friend t2 ON t2.friend_id = t1.user_id AND t2.user_id = ?
+		JOIN user t3 on t3.uuid=t1.user_id
+		WHERE g_uuid = ?`
+
+	sqlFunc := func(tx *gorm.DB) *gorm.DB {
+		return tx.Raw(querySql, req.MUuid, req.GUuid)
+	}
+	rows, err := sqlFunc(db).Rows()
+	if err != nil {
+		sqlStr := db.ToSQL(sqlFunc)
+		return nil, errors.Wrapf(config.ApiErrServer, "[提示]sql语句执行出错 sql内容：{ %s }\n[详情]%v\n", sqlStr, err)
+	}
+
+	members := make([]reqs.QueryGroupMembersRes, 0)
+	members = append(members, reqs.QueryGroupMembersRes{})
+	for rows.Next() {
+		var userId, name, email, image string
+		var remarks *string
+		var memberType int
+		var updated int64
+		rows.Scan(&userId, &remarks, &name, &email, &image, &memberType, &updated)
+
+		displayName := email
+		if name != "" {
+			displayName = name
+		}
+		if remarks != nil && *remarks != "" {
+			displayName = *remarks
+		}
+
+		member := reqs.QueryGroupMembersRes{
+			MemberId:    userId,
+			DisplayName: displayName,
+			AvatarUrl:   image,
+			Type:        memberType,
+			UpdateDt:    updated,
+		}
+
+		if memberType == 1 {
+			members[0] = member
+		} else {
+			members = append(members, member)
+		}
+	}
+
+	return members, nil
+}
 
 // Save 将用户添加到群组
 func (*groupUserRepo) Save(groupUser *entity.GroupUser) error {

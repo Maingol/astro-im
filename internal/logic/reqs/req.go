@@ -83,9 +83,26 @@ type GetOfflineMsgRes struct {
 }
 
 type CreateGroupReq struct {
-	OUuid        string   `json:"O_uuid" binding:"required,uuid"` // 群组创建者
+	OUuid        string   `json:"o_uuid" binding:"required,uuid"` // 群组创建者
 	Members      []string `json:"members"`                        // 群成员，数量必须大于2
 	GroupName    string   `json:"group_name" binding:"required"`  // 群组名称
 	Introduction string   `json:"introduction"`                   // 群简介
 	Extra        string   `json:"extra"`                          // 附加字段
+}
+
+type QueryGroupMembersReq struct {
+	MUuid string `json:"m_uuid" binding:"required,uuid"` // 查询群组成员信息的用户uuid
+	GUuid string `json:"g_uuid" binding:"required,uuid"` // 群组唯一uuid
+}
+
+type QueryGroupMembersRes struct {
+	MemberId    string `json:"memberId"`    // 群组成员uuid
+	DisplayName string `json:"displayName"` // 展示名称
+	AvatarUrl   string `json:"avatarUrl"`   // 头像
+	Type        int    `json:"type"`        // 成员类型 1：群管理员 2：普通成员
+	UpdateDt    int64  `json:"updateDt"`    // 更新时间戳
+}
+
+type QueryGroupInfoReq struct {
+	GUuid string `json:"g_uuid" binding:"required,uuid"` // 群组唯一uuid
 }

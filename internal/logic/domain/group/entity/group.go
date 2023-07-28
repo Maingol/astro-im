@@ -15,16 +15,16 @@ const (
 
 // Group 群组
 type Group struct {
-	Id           int64       // 群组id
-	GUuid        string      // 群组唯一uuid
-	Name         string      // 组名
-	AvatarUrl    string      // 头像
-	Introduction string      // 群简介
-	UserNum      int32       // 群组人数
-	Extra        string      // 附加字段
-	Created      int64       // 创建时间
-	Updated      int64       // 更新时间
-	Members      []GroupUser `gorm:"-"` // 群组成员
+	Id           int64       `json:"id"`                         // 群组id
+	GUuid        string      `json:"g_uuid"`                     // 群组唯一uuid
+	Name         string      `json:"name"`                       // 组名
+	AvatarUrl    string      `json:"avatar_url"`                 // 头像
+	Introduction string      `json:"introduction"`               // 群简介
+	UserNum      int32       `json:"user_num"`                   // 群组人数
+	Extra        string      `json:"extra"`                      // 附加字段
+	Created      int64       `json:"created"`                    // 创建时间
+	Updated      int64       `json:"updated"`                    // 更新时间
+	Members      []GroupUser `json:"members,omitempty" gorm:"-"` // 群组成员
 }
 
 func (Group) TableName() string {
@@ -32,17 +32,17 @@ func (Group) TableName() string {
 }
 
 type GroupUser struct {
-	Id           int64  // 自增主键
-	GUuid        string // 群组唯一uuid
-	UserId       string // 用户id
-	MemberType   int    // 群组类型
-	Remarks      string // 备注
-	Extra        string // 附加属性
-	Status       int    // 状态
-	LastAckMsgid int64  // 最后一次确认的消息id
-	Created      int64  // 创建时间
-	Updated      int64  // 更新时间
-	UpdateType   int    `gorm:"-"` // 更新类型
+	Id           int64  `json:"id"`             // 自增主键
+	GUuid        string `json:"g_uuid"`         // 群组唯一uuid
+	UserId       string `json:"user_id"`        // 用户id
+	MemberType   int    `json:"member_type"`    // 群组类型
+	Remarks      string `json:"remarks"`        // 备注
+	Extra        string `json:"extra"`          // 附加属性
+	Status       int    `json:"status"`         // 状态
+	LastAckMsgid int64  `json:"last_ack_msgid"` // 最后一次确认的消息id
+	Created      int64  `json:"created"`        // 创建时间
+	Updated      int64  `json:"updated"`        // 更新时间
+	UpdateType   int    `gorm:"-"`              // 更新类型
 }
 
 func (GroupUser) TableName() string {
@@ -55,6 +55,7 @@ func CreateGroup(req reqs.CreateGroupReq) *Group {
 		GUuid:        uuidpkg.New().String(),
 		Name:         req.GroupName,
 		Introduction: req.Introduction,
+		UserNum:      int32(len(req.Members) + 1),
 		Extra:        req.Extra,
 		Members:      make([]GroupUser, 0, len(req.Members)+1),
 		AvatarUrl:    DefaultGroupAvatar,

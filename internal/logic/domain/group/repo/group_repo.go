@@ -58,3 +58,8 @@ func (*groupRepo) Save(group *entity.Group) error {
 
 	return nil
 }
+
+// Get 获取群组信息
+func (*groupRepo) Get(gUuid string) (*entity.Group, error) {
+	return GroupDao.Get(gUuid)
+}

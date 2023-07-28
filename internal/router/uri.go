@@ -39,5 +39,9 @@ func InitRouter(r *gin.Engine) {
 		v1.POST("/friend/apply/list", api.GetFriendApplyList)
 		// 创建群组
 		v1.POST("/group/create", api.CreateGroup)
+		// 获取群组成员
+		v1.POST("/group/members/query", api.QueryGroupMembers)
+		// 获取群组信息
+		v1.POST("/group/info/query", api.QueryGroupInfo)
 	}
 }
