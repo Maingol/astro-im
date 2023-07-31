@@ -49,6 +49,21 @@ var GroupUserRepo = new(groupUserRepo)
 //	return &groupUser, nil
 //}
 
+func (*groupUserRepo) QueryMembersUuid(gUuid string) ([]string, error) {
+	db := config.GlobalConf.MysqlConn
+	var membersUuid []string
+
+	sqlFunc := func(tx *gorm.DB) *gorm.DB {
+		return tx.Raw("select user_id from group_user where g_uuid=?", gUuid).Scan(&membersUuid)
+	}
+	if err := sqlFunc(db).Error; err != nil {
+		sqlStr := db.ToSQL(sqlFunc)
+		return nil, errors.Wrapf(config.ApiErrServer, "[提示]sql语句执行出错 sql内容：{ %s }\n[详情]%v\n", sqlStr, err)
+	}
+
+	return membersUuid, nil
+}
+
 func (*groupUserRepo) QueryMembers(req reqs.QueryGroupMembersReq) ([]reqs.QueryGroupMembersRes, error) {
 	db := config.GlobalConf.MysqlConn
 	querySql := `
@@ -136,5 +151,19 @@ func (d *groupUserRepo) Delete(gUuid, userId string) error {
 		return errors.Wrapf(config.ApiErrServer, "[提示]sql语句执行出错 sql内容：{ %s }\n[详情]%v\n", sqlStr, err)
 	}
 
+	return nil
+}
+
+func (d *groupUserRepo) AckGroupMsg(gUuid, userId string, msgId int64) error {
+	db := config.GlobalConf.MysqlConn
+
+	sqlFunc := func(tx *gorm.DB) *gorm.DB {
+		return tx.Exec("update group_user set last_ack_msgid=? where g_uuid=? and user_id=?", msgId, gUuid, userId)
+	}
+	err := sqlFunc(db).Error
+	if err != nil {
+		sqlStr := db.ToSQL(sqlFunc)
+		return errors.Wrapf(config.ApiErrServer, "[提示]sql语句执行出错 sql内容：{ %s }\n[详情]%v\n", sqlStr, err)
+	}
 	return nil
 }

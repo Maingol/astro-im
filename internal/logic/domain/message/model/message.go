@@ -21,10 +21,9 @@ type Message struct {
 }
 
 type GroupNoticeMsgRule struct {
-	Text        string              `json:"text"`
-	Rule        map[string][]string `json:"rule"`
-	GroupName   string              `json:"group_name"`
-	GroupAvatar string              `json:"group_avatar"`
+	Text            string              `json:"text"`
+	Rule            map[string][]string `json:"rule"`
+	FromServerToOne bool                `json:"from_server_to_one"`
 }
 
 const (

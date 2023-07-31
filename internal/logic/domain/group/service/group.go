@@ -8,7 +8,6 @@ import (
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/message/model"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/message/service"
 	"gitee.com/starlink-world/astro-im/internal/logic/reqs"
-	"gitee.com/starlink-world/astro-im/pkg/proto/pb"
 	"github.com/pkg/errors"
 	"time"
 )
@@ -26,10 +25,9 @@ func CreateOneGroup(req reqs.CreateGroupReq) error {
 	}
 
 	msg := model.GroupNoticeMsgRule{
-		Text:        "you invited {1} to join the group chat",
-		Rule:        map[string][]string{"{1}": req.Members},
-		GroupName:   group.Name,
-		GroupAvatar: group.AvatarUrl,
+		Text:            "you invited {1} to join the group chat",
+		Rule:            map[string][]string{"{1}": req.Members},
+		FromServerToOne: true,
 	}
 
 	msgByte, err := json.Marshal(msg)
@@ -63,7 +61,7 @@ func CreateOneGroup(req reqs.CreateGroupReq) error {
 		Content:      string(protoMessageByte),
 	}
 
-	return service.SendMessage(sendMsgReq, false, true, pb.PushCode_PC_GROUP_MESSAGE)
+	return service.SendMessage(sendMsgReq, true)
 }
 
 // QueryGroupMember 查询群组成员

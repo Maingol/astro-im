@@ -6,7 +6,6 @@ import (
 	message_service "gitee.com/starlink-world/astro-im/internal/logic/domain/message/service"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/user"
 	"gitee.com/starlink-world/astro-im/internal/logic/reqs"
-	"gitee.com/starlink-world/astro-im/pkg/proto/pb"
 	"gitee.com/starlink-world/astro-im/pkg/validate"
 	"github.com/gin-gonic/gin"
 	"net/http"
@@ -29,7 +28,7 @@ func SendMessageToFriend(ctx *gin.Context) {
 		return
 	}
 
-	if err := message_service.SendMessage(req, false, false, pb.PushCode_PC_USER_MESSAGE); err != nil {
+	if err := message_service.SendMessage(req, false); err != nil {
 		ctx.AbortWithError(http.StatusOK, err)
 		return
 	}

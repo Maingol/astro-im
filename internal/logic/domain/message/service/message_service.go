@@ -1,8 +1,10 @@
 package service
 
 import (
+	"encoding/json"
 	"gitee.com/starlink-world/astro-im/config"
 	"gitee.com/starlink-world/astro-im/internal/connect"
+	gu_repo "gitee.com/starlink-world/astro-im/internal/logic/domain/group/repo"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/message/model"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/message/repo"
 	"gitee.com/starlink-world/astro-im/internal/logic/reqs"
@@ -21,7 +23,19 @@ type messageService struct{}
 var MessageService = new(messageService)
 
 // SendMessage 将消息发送给用户
-func SendMessage(req reqs.SendMessageReq, isPersist, fromServer bool, msgType pb.PushCode) error {
+func SendMessage(req reqs.SendMessageReq, fromServerToOne bool) error {
+	var pm model.ProtoMessage
+	if err := json.Unmarshal([]byte(req.Content), &pm); err != nil {
+		return errors.Wrapf(config.ApiErrServer, "[提示]json.Unmarshal err\n[详情]%v\n", err)
+	}
+
+	var msgType int32
+	if pm.ConversationType == model.ConversationTypeSingle {
+		msgType = int32(pb.PushCode_PC_USER_MESSAGE)
+	} else if pm.ConversationType == model.ConversationTypeGroup {
+		msgType = int32(pb.PushCode_PC_GROUP_MESSAGE)
+	}
+
 	var (
 		seq int64 = 0
 		err error
@@ -30,7 +44,7 @@ func SendMessage(req reqs.SendMessageReq, isPersist, fromServer bool, msgType pb
 	nowMili := time.Now().UnixMilli()
 
 	msg := &pb.Message{
-		Code:     int32(pb.PushCode_PC_USER_MESSAGE),
+		Code:     msgType,
 		Content:  []byte(req.Content),
 		SendTime: nowMili,
 		Status:   pb.MessageStatus_MS_NORMAL,
@@ -50,13 +64,27 @@ func SendMessage(req reqs.SendMessageReq, isPersist, fromServer bool, msgType pb
 	}
 	msg.MessageId = int64(id)
 
-	if isPersist {
+	if pm.ConversationType == model.ConversationTypeGroup && !fromServerToOne {
+		needNotice, err := gu_repo.GroupRepo.NeedNoticeInvitedToGroup(req.ReceiverUuid)
+		if err != nil {
+			return err
+		}
+
+		if needNotice {
+			if err = SendFistNoticeMsgToGroup(reqs.SendMessageReq{
+				FromUuid:     req.FromUuid,
+				ReceiverUuid: req.ReceiverUuid,
+			}); err != nil {
+				return err
+			}
+		}
+
 		selfMessage := model.Message{
 			MessageId: int64(id),
 			FromUuid:  req.FromUuid,
 			ToUuid:    req.ReceiverUuid,
 			RequestId: nowMili,
-			Code:      int32(msgType),
+			Code:      msgType,
 			Content:   []byte(req.Content),
 			Seq:       seq,
 			SendTime:  time.Unix(0, nowMili*1000000),
@@ -66,10 +94,28 @@ func SendMessage(req reqs.SendMessageReq, isPersist, fromServer bool, msgType pb
 		if err != nil {
 			return err
 		}
+
+		// 查询所有群成员的uuid
+		mUuids, err := gu_repo.GroupUserRepo.QueryMembersUuid(req.ReceiverUuid)
+		if err != nil {
+			return err
+		}
+
+		// 给群里在线的用户发送这条群消息
+		for _, uuid := range mUuids {
+			rConn := connect.GetConn(uuid)
+			if rConn != nil {
+				rConn.Send(pb.PackageType_PT_MESSAGE, nowMili, msg, nil)
+			}
+			if err := gu_repo.GroupUserRepo.AckGroupMsg(req.ReceiverUuid, uuid, int64(id)); err != nil {
+				return err
+			}
+		}
+		return nil
 	}
 
 	// 获取发送者对应的ws连接
-	if !fromServer {
+	if !fromServerToOne { // 建群时的系统消息："你邀请xxx、xxx、xxx加入了群聊"，fromServerToOne为true
 		sConn := connect.GetConn(req.FromUuid)
 		if sConn == nil {
 			// 消息发送者不在线，直接返回
@@ -88,6 +134,99 @@ func SendMessage(req reqs.SendMessageReq, isPersist, fromServer bool, msgType pb
 	}
 
 	rConn.Send(pb.PackageType_PT_MESSAGE, nowMili, msg, nil)
+
+	return nil
+}
+
+func SendFistNoticeMsgToGroup(req reqs.SendMessageReq) error {
+	noticeMsg := model.GroupNoticeMsgRule{
+		Text: "{1} invited you to join the group chat",
+		Rule: map[string][]string{"{1}": {req.FromUuid}},
+	}
+
+	msgByte, err := json.Marshal(noticeMsg)
+	if err != nil {
+		return errors.Wrapf(config.ApiErrServer, "[提示]json.Marshal err\n[详情]%v\n", err)
+	}
+
+	protoMessageContent := model.ProtoMessageContent{
+		Type:        model.ContentTypeTipNotification,
+		PushContent: string(msgByte),
+	}
+
+	now := time.Now().UnixMilli()
+	protoMessage := model.ProtoMessage{
+		ConversationType: model.ConversationTypeGroup,
+		From:             req.FromUuid,
+		MessageID:        now,
+		Target:           req.ReceiverUuid,
+		Timestamp:        now,
+		Content:          protoMessageContent,
+	}
+
+	protoMessageByte, err := json.Marshal(protoMessage)
+	if err != nil {
+		return errors.Wrapf(config.ApiErrServer, "[提示]CreateOneGroup json.Marshal err\n[详情]%v\n", err)
+	}
+
+	var msgType = int32(pb.PushCode_PC_GROUP_MESSAGE)
+
+	nowMili := time.Now().UnixMilli()
+
+	msg := &pb.Message{
+		Code:     msgType,
+		Content:  protoMessageByte,
+		SendTime: nowMili,
+		Status:   pb.MessageStatus_MS_NORMAL,
+		Seq:      0,
+	}
+
+	snowflake := sonyflake.NewSonyflake(sonyflake.Settings{})
+	id, err := snowflake.NextID()
+	if err != nil {
+		return errors.Wrapf(config.ApiErrServer, "[提示]snowflake.NextID() err\n[详情]%v\n", err)
+	}
+	msg.MessageId = int64(id)
+
+	selfMessage := model.Message{
+		MessageId: int64(id),
+		FromUuid:  req.FromUuid,
+		ToUuid:    req.ReceiverUuid,
+		RequestId: nowMili,
+		Code:      msgType,
+		Content:   protoMessageByte,
+		Seq:       0,
+		SendTime:  time.Unix(0, nowMili*1000000),
+		Status:    int32(pb.MessageStatus_MS_NORMAL),
+	}
+	err = repo.MessageRepo.Save(selfMessage)
+	if err != nil {
+		return err
+	}
+
+	if err = gu_repo.GroupRepo.FinishNoticeInvitedToGroup(req.ReceiverUuid); err != nil {
+		return err
+	}
+
+	// 查询所有群成员的uuid
+	mUuids, err := gu_repo.GroupUserRepo.QueryMembersUuid(req.ReceiverUuid)
+	if err != nil {
+		return err
+	}
+
+	// 给群里在线的用户发送这条群消息
+	for _, uuid := range mUuids {
+		if uuid == req.FromUuid {
+			continue // 不必发给群主
+		}
+		rConn := connect.GetConn(uuid)
+		if rConn != nil {
+			rConn.Send(pb.PackageType_PT_MESSAGE, nowMili, msg, nil)
+		}
+		if err := gu_repo.GroupUserRepo.AckGroupMsg(req.ReceiverUuid, uuid, int64(id)); err != nil {
+			return err
+		}
+	}
 
 	return nil
 }
