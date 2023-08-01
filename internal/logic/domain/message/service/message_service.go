@@ -62,7 +62,7 @@ func SendMessage(req reqs.SendMessageReq, fromServerToOne bool) error {
 	if err != nil {
 		return errors.Wrapf(config.ApiErrServer, "[提示]snowflake.NextID() err\n[详情]%v\n", err)
 	}
-	msg.MessageId = int64(id)
+	msg.MessageId = int64(id) % 10000000000000000 //前端出现了精度丢失，所以保留结果后16位
 
 	if pm.ConversationType == model.ConversationTypeGroup && !fromServerToOne {
 		needNotice, err := gu_repo.GroupRepo.NeedNoticeInvitedToGroup(req.ReceiverUuid)
@@ -80,7 +80,7 @@ func SendMessage(req reqs.SendMessageReq, fromServerToOne bool) error {
 		}
 
 		selfMessage := model.Message{
-			MessageId: int64(id),
+			MessageId: msg.MessageId,
 			FromUuid:  req.FromUuid,
 			ToUuid:    req.ReceiverUuid,
 			RequestId: nowMili,
@@ -106,9 +106,6 @@ func SendMessage(req reqs.SendMessageReq, fromServerToOne bool) error {
 			rConn := connect.GetConn(uuid)
 			if rConn != nil {
 				rConn.Send(pb.PackageType_PT_MESSAGE, nowMili, msg, nil)
-			}
-			if err := gu_repo.GroupUserRepo.AckGroupMsg(req.ReceiverUuid, uuid, int64(id)); err != nil {
-				return err
 			}
 		}
 		return nil
@@ -222,9 +219,6 @@ func SendFistNoticeMsgToGroup(req reqs.SendMessageReq) error {
 		rConn := connect.GetConn(uuid)
 		if rConn != nil {
 			rConn.Send(pb.PackageType_PT_MESSAGE, nowMili, msg, nil)
-		}
-		if err := gu_repo.GroupUserRepo.AckGroupMsg(req.ReceiverUuid, uuid, int64(id)); err != nil {
-			return err
 		}
 	}
 
