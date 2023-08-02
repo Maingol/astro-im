@@ -6,6 +6,7 @@ import (
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/group/entity"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/group/repo"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/message/model"
+	msg_repo "gitee.com/starlink-world/astro-im/internal/logic/domain/message/repo"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/message/service"
 	"gitee.com/starlink-world/astro-im/internal/logic/reqs"
 	"github.com/pkg/errors"
@@ -72,4 +73,12 @@ func QueryGroupMember(req reqs.QueryGroupMembersReq) ([]reqs.QueryGroupMembersRe
 // QueryGroupInfo 查询群组信息
 func QueryGroupInfo(req reqs.QueryGroupInfoReq) (*entity.Group, error) {
 	return repo.GroupRepo.Get(req.GUuid)
+}
+
+func PullGroupsLastOfflineMsg(req reqs.PullGroupsLastOfflineMsgReq) ([]reqs.PullGroupsLastOfflineMsgRes, error) {
+	return msg_repo.MessageRepo.PullGroupsLastOfflineMsg(req)
+}
+
+func PullGroupsTotalOfflineMsg(req reqs.PullGroupsTotalOfflineMsgReq) (*reqs.PullGroupsTotalOfflineMsgRes, error) {
+	return msg_repo.MessageRepo.PullGroupsTotalOfflineMsg(req)
 }

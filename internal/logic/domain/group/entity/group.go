@@ -32,17 +32,17 @@ func (Group) TableName() string {
 }
 
 type GroupUser struct {
-	Id           int64  `json:"id"`             // 自增主键
-	GUuid        string `json:"g_uuid"`         // 群组唯一uuid
-	UserId       string `json:"user_id"`        // 用户id
-	MemberType   int    `json:"member_type"`    // 群组类型
-	Remarks      string `json:"remarks"`        // 备注
-	Extra        string `json:"extra"`          // 附加属性
-	Status       int    `json:"status"`         // 状态
-	LastAckMsgid int64  `json:"last_ack_msgid"` // 最后一次确认的消息id
-	Created      int64  `json:"created"`        // 创建时间
-	Updated      int64  `json:"updated"`        // 更新时间
-	UpdateType   int    `gorm:"-"`              // 更新类型
+	Id         int64  `json:"id"`           // 自增主键
+	GUuid      string `json:"g_uuid"`       // 群组唯一uuid
+	UserId     string `json:"user_id"`      // 用户id
+	MemberType int    `json:"member_type"`  // 群组类型
+	Remarks    string `json:"remarks"`      // 备注
+	Extra      string `json:"extra"`        // 附加属性
+	Status     int    `json:"status"`       // 状态
+	LastAckSeq int64  `json:"last_ack_seq"` // 最后一次确认的消息id
+	Created    int64  `json:"created"`      // 创建时间
+	Updated    int64  `json:"updated"`      // 更新时间
+	UpdateType int    `gorm:"-"`            // 更新类型
 }
 
 func (GroupUser) TableName() string {

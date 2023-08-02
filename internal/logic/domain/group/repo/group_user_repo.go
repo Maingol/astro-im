@@ -154,11 +154,11 @@ func (d *groupUserRepo) Delete(gUuid, userId string) error {
 	return nil
 }
 
-func (d *groupUserRepo) AckGroupMsg(gUuid, userId string, msgId int64) error {
+func (d *groupUserRepo) AckGroupMsg(gUuid, userId string, seq int64) error {
 	db := config.GlobalConf.MysqlConn
 
 	sqlFunc := func(tx *gorm.DB) *gorm.DB {
-		return tx.Exec("update group_user set last_ack_msgid=? where g_uuid=? and user_id=?", msgId, gUuid, userId)
+		return tx.Exec("update group_user set last_ack_seq=? where g_uuid=? and user_id=?", seq, gUuid, userId)
 	}
 	err := sqlFunc(db).Error
 	if err != nil {

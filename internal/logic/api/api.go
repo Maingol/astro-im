@@ -2,6 +2,7 @@ package api
 
 import (
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/friend"
+	gu_repo "gitee.com/starlink-world/astro-im/internal/logic/domain/group/repo"
 	group_service "gitee.com/starlink-world/astro-im/internal/logic/domain/group/service"
 	message_service "gitee.com/starlink-world/astro-im/internal/logic/domain/message/service"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/user"
@@ -323,5 +324,92 @@ func QueryGroupInfo(ctx *gin.Context) {
 		Code: http.StatusOK,
 		Msg:  http.StatusText(http.StatusOK),
 		Data: data,
+	})
+}
+
+// @Summary  拉取各个群的最后一条离线消息
+// @Description
+// @Tags     群组
+// @Param    json  body  reqs.PullGroupsLastOfflineMsgReq  true  "请求体"
+// @Produce  json
+// @Success  200   {object}  reqs.GeneralRes "成功"
+// @Failure  400   {string}  string          "参数错误"
+// @Failure  500   {string}  string          "服务错误"
+// @Router   /v1/group/msg/offline/last [POST]
+func PullGroupsLastOfflineMsg(ctx *gin.Context) {
+	var req reqs.PullGroupsLastOfflineMsgReq
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		validate.HandleValidatorError(ctx, err)
+		return
+	}
+
+	data, err := group_service.PullGroupsLastOfflineMsg(req)
+	if err != nil {
+		ctx.AbortWithError(http.StatusOK, err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, reqs.GeneralRes{
+		Code: http.StatusOK,
+		Msg:  http.StatusText(http.StatusOK),
+		Data: data,
+	})
+}
+
+// @Summary  拉取单个群的所有离线消息
+// @Description
+// @Tags     群组
+// @Param    json  body  reqs.GetGroupMsgListReq  true  "请求体"
+// @Produce  json
+// @Success  200   {object}  reqs.GeneralRes "成功"
+// @Failure  400   {string}  string          "参数错误"
+// @Failure  500   {string}  string          "服务错误"
+// @Router   /v1/group/msg/offline/total [POST]
+func PullGroupsTotalOfflineMsg(ctx *gin.Context) {
+	var req reqs.PullGroupsTotalOfflineMsgReq
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		validate.HandleValidatorError(ctx, err)
+		return
+	}
+
+	data, err := group_service.PullGroupsTotalOfflineMsg(req)
+	if err != nil {
+		ctx.AbortWithError(http.StatusOK, err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, reqs.GeneralRes{
+		Code: http.StatusOK,
+		Msg:  http.StatusText(http.StatusOK),
+		Data: data,
+	})
+}
+
+// @Summary  群消息确认
+// @Description
+// @Tags     群组
+// @Param    json  body  reqs.AckGroupMsgReq  true  "请求体"
+// @Produce  json
+// @Success  200   {object}  reqs.GeneralRes "成功"
+// @Failure  400   {string}  string          "参数错误"
+// @Failure  500   {string}  string          "服务错误"
+// @Router   /v1/group/msg/ack [POST]
+func AckGroupMsg(ctx *gin.Context) {
+	var req reqs.AckGroupMsgReq
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		validate.HandleValidatorError(ctx, err)
+		return
+	}
+
+	err := gu_repo.GroupUserRepo.AckGroupMsg(req.GUuid, req.UserId, req.Seq)
+	if err != nil {
+		ctx.AbortWithError(http.StatusOK, err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, reqs.GeneralRes{
+		Code: http.StatusOK,
+		Msg:  http.StatusText(http.StatusOK),
+		Data: true,
 	})
 }

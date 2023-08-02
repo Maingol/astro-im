@@ -122,7 +122,7 @@ func (d *messageRepo) GetOfflineMsg(req reqs.GetOfflineMsgListReq) (reqs.GetOffl
 	return res, nil
 }
 
-// GetMessages 获取消息列表
+// GetMessages 获取消息列表。
 func (d *messageRepo) GetMessages(req reqs.GetMsgListReq) ([]byte, error) {
 	//todo 过滤消息类型
 	db := config.GlobalConf.MysqlConn
@@ -181,4 +181,148 @@ func (d *messageRepo) GetMessages(req reqs.GetMsgListReq) ([]byte, error) {
 	}
 
 	return data, nil
+}
+
+func (d *messageRepo) PullGroupsLastOfflineMsg(req reqs.PullGroupsLastOfflineMsgReq) ([]reqs.PullGroupsLastOfflineMsgRes, error) {
+	db := config.GlobalConf.MysqlConn
+	querySql := `SELECT t3.to_uuid, t3.code, t3.content, t3.send_time, t3.status, t3.seq, t3.message_id, t4.last_ack_seq
+				FROM message t3
+				JOIN (
+				  SELECT g_uuid, last_ack_seq
+				  FROM group_user
+				  WHERE user_id = ?
+				) t4 ON t3.to_uuid = t4.g_uuid
+				JOIN (
+				  SELECT MAX(seq) AS seq, to_uuid
+				  FROM message t1
+				  LEFT JOIN (
+					SELECT g_uuid, last_ack_seq
+					FROM group_user
+					WHERE user_id = ?
+				  ) t2 ON t1.to_uuid = t2.g_uuid
+				  GROUP BY to_uuid
+				) t5 ON t3.to_uuid = t5.to_uuid AND t3.seq = t5.seq
+				WHERE t3.seq>t4.last_ack_seq`
+
+	sqlFunc := func(tx *gorm.DB) *gorm.DB {
+		return tx.Raw(querySql, req.UUID, req.UUID)
+	}
+
+	rows, err := sqlFunc(db).Rows()
+	if err != nil {
+		sqlStr := db.ToSQL(sqlFunc)
+		return nil, errors.Wrapf(config.ApiErrServer, "[提示]sql语句执行出错 sql内容：{ %s }\n[详情]%v\n", sqlStr, err)
+	}
+
+	res := make([]reqs.PullGroupsLastOfflineMsgRes, 0)
+
+	for rows.Next() {
+		var (
+			toUUID     string
+			content    []byte
+			code       int32
+			status     pb.MessageStatus
+			sendTime   time.Time
+			seq        int64
+			messageID  int64
+			lastAckSeq int64
+		)
+
+		if err = rows.Scan(&toUUID, &code, &content, &sendTime, &status, &seq, &messageID, &lastAckSeq); err != nil {
+			return nil, errors.Wrapf(config.ApiErrServer, "[提示]rows.Scan err：\n[详情]%v\n", err)
+		}
+
+		res = append(res, reqs.PullGroupsLastOfflineMsgRes{
+			GUuid: toUUID,
+			LastMsg: &pb.Message{
+				MessageId: messageID,
+				Code:      code,
+				Content:   content,
+				Seq:       seq,
+				SendTime:  sendTime.UnixMilli(),
+				Status:    status,
+			},
+			UnreadNum: int32(seq - lastAckSeq),
+		})
+	}
+
+	return res, nil
+}
+
+func (d *messageRepo) PullGroupsTotalOfflineMsg(req reqs.PullGroupsTotalOfflineMsgReq) (*reqs.PullGroupsTotalOfflineMsgRes, error) {
+	db := config.GlobalConf.MysqlConn
+
+	var querySql string
+	if req.LastSeq == -1 { //拉取第一页消息
+		querySql = `SELECT last_ack_seq FROM group_user WHERE g_uuid=? AND user_id=?`
+		sqlFunc := func(tx *gorm.DB) *gorm.DB {
+			return tx.Raw(querySql, req.GUuid, req.MUuid).Scan(&req.LastSeq)
+		}
+		if err := sqlFunc(db).Error; err != nil {
+			sqlStr := db.ToSQL(sqlFunc)
+			return nil, errors.Wrapf(config.ApiErrServer, "[提示]sql语句执行出错 sql内容：{ %s }\n[详情]%v\n", sqlStr, err)
+		}
+	}
+
+	var count int32
+	querySql = `SELECT count(1) FROM message WHERE to_uuid=? AND seq>?`
+	sqlFunc := func(tx *gorm.DB) *gorm.DB {
+		return tx.Raw(querySql, req.GUuid, req.LastSeq).Scan(&count)
+	}
+	if err := sqlFunc(db).Error; err != nil {
+		sqlStr := db.ToSQL(sqlFunc)
+		return nil, errors.Wrapf(config.ApiErrServer, "[提示]sql语句执行出错 sql内容：{ %s }\n[详情]%v\n", sqlStr, err)
+	}
+
+	querySql = `SELECT code, content, send_time, status, seq, message_id
+               FROM message
+               WHERE to_uuid=? AND seq>?
+               LIMIT ?`
+	sqlFunc = func(tx *gorm.DB) *gorm.DB {
+		return tx.Raw(querySql, req.GUuid, req.LastSeq, OfflineMessagePerBatch)
+	}
+
+	rows, err := sqlFunc(db).Rows()
+	if err != nil {
+		sqlStr := db.ToSQL(sqlFunc)
+		return nil, errors.Wrapf(config.ApiErrServer, "[提示]sql语句执行出错 sql内容：{ %s }\n[详情]%v\n", sqlStr, err)
+	}
+
+	var (
+		lastReq int64 //每次拉取消息的最后一个序号
+		msgList []*pb.Message
+	)
+
+	for rows.Next() {
+		var (
+			content   []byte
+			code      int32
+			status    pb.MessageStatus
+			sendTime  time.Time
+			seq       int64
+			messageID int64
+		)
+		if err = rows.Scan(&code, &content, &sendTime, &status, &seq, &messageID); err != nil {
+			return nil, errors.Wrapf(config.ApiErrServer, "[提示]rows.Scan err：\n[详情]%v\n", err)
+		}
+
+		if seq > lastReq {
+			lastReq = seq
+		}
+
+		msgList = append(msgList, &pb.Message{
+			MessageId: messageID,
+			Code:      code,
+			Content:   content,
+			Seq:       seq,
+			SendTime:  sendTime.UnixMilli(),
+			Status:    status,
+		})
+	}
+
+	return &reqs.PullGroupsTotalOfflineMsgRes{
+		MsgList: msgList,
+		HasMore: count > OfflineMessagePerBatch,
+		LastSeq: lastReq,
+	}, nil
 }

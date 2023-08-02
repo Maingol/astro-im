@@ -106,3 +106,31 @@ type QueryGroupMembersRes struct {
 type QueryGroupInfoReq struct {
 	GUuid string `json:"g_uuid" binding:"required,uuid"` // 群组唯一uuid
 }
+
+type PullGroupsLastOfflineMsgReq struct {
+	UUID string `json:"uuid" binding:"required,uuid"` // 需要拉取离线消息的用户
+}
+
+type PullGroupsLastOfflineMsgRes struct {
+	GUuid     string      `json:"g_uuid"`
+	LastMsg   *pb.Message `json:"last_msg"`
+	UnreadNum int32       `json:"unread_num"`
+}
+
+type PullGroupsTotalOfflineMsgReq struct {
+	GUuid   string `json:"g_uuid" binding:"required,uuid"` // 群uuid
+	MUuid   string `json:"m_uuid" binding:"required,uuid"` // 用户uuid
+	LastSeq int32  `json:"last_seq" binding:"required"`    // 已拉取完成的最后一条seq
+}
+
+type PullGroupsTotalOfflineMsgRes struct {
+	MsgList []*pb.Message `json:"msg_list"`
+	LastSeq int64         `json:"last_seq"`
+	HasMore bool          `json:"has_more"`
+}
+
+type AckGroupMsgReq struct {
+	GUuid  string `json:"g_uuid" binding:"required,uuid"`
+	UserId string `json:"user_id" binding:"required,uuid"`
+	Seq    int64  `json:"seq" binding:"required"`
+}

@@ -183,7 +183,7 @@ func SendFistNoticeMsgToGroup(req reqs.SendMessageReq) error {
 	if err != nil {
 		return errors.Wrapf(config.ApiErrServer, "[提示]snowflake.NextID() err\n[详情]%v\n", err)
 	}
-	msg.MessageId = int64(id)
+	msg.MessageId = int64(id) % 10000000000000000
 
 	selfMessage := model.Message{
 		MessageId: int64(id),

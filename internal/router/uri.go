@@ -23,8 +23,8 @@ func InitRouter(r *gin.Engine) {
 	{
 		// 发送单聊消息
 		v1.POST("/chat/send/one", api.SendMessageToFriend)
-		// 获取消息列表
-		v1.POST("/chat/msg/list", api.GetMsgList)
+		// 获取消息列表（支持漫游、暂时弃用）
+		//v1.POST("/chat/msg/list", api.GetMsgList)
 		// 获取离线消息（不支持漫游）
 		v1.POST("/chat/msg/offline", api.GetOfflineMsgList)
 		// 搜索用户（前端添加好友前执行）
@@ -43,5 +43,12 @@ func InitRouter(r *gin.Engine) {
 		v1.POST("/group/members/query", api.QueryGroupMembers)
 		// 获取群组信息
 		v1.POST("/group/info/query", api.QueryGroupInfo)
+		// 群消息确认
+		v1.POST("/group/msg/ack", api.AckGroupMsg)
+		// 拉取各个群的最后一条离线消息
+		v1.POST("/group/msg/offline/last", api.PullGroupsLastOfflineMsg)
+		// 拉取单个群的所有离线消息
+		v1.POST("/group/msg/offline/total", api.PullGroupsTotalOfflineMsg)
+
 	}
 }
