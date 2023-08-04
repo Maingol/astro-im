@@ -202,10 +202,11 @@ func (d *messageRepo) PullGroupsLastOfflineMsg(req reqs.PullGroupsLastOfflineMsg
 				  ) t2 ON t1.to_uuid = t2.g_uuid
 				  GROUP BY to_uuid
 				) t5 ON t3.to_uuid = t5.to_uuid AND t3.seq = t5.seq
-				WHERE t3.seq>t4.last_ack_seq`
+				WHERE t3.seq>t4.last_ack_seq
+				AND t3.code=?`
 
 	sqlFunc := func(tx *gorm.DB) *gorm.DB {
-		return tx.Raw(querySql, req.UUID, req.UUID)
+		return tx.Raw(querySql, req.UUID, req.UUID, pb.PushCode_PC_GROUP_MESSAGE)
 	}
 
 	rows, err := sqlFunc(db).Rows()
@@ -264,10 +265,14 @@ func (d *messageRepo) PullGroupsTotalOfflineMsg(req reqs.PullGroupsTotalOfflineM
 		}
 	}
 
+	if req.LastSeq == 0 { //当req.LastSeq为0时，序号为0的消息也要拉取出来
+		req.LastSeq -= 1
+	}
+
 	var count int32
-	querySql = `SELECT count(1) FROM message WHERE to_uuid=? AND seq>?`
+	querySql = `SELECT count(1) FROM message WHERE to_uuid=? AND seq>? AND code=?`
 	sqlFunc := func(tx *gorm.DB) *gorm.DB {
-		return tx.Raw(querySql, req.GUuid, req.LastSeq).Scan(&count)
+		return tx.Raw(querySql, req.GUuid, req.LastSeq, pb.PushCode_PC_GROUP_MESSAGE).Scan(&count)
 	}
 	if err := sqlFunc(db).Error; err != nil {
 		sqlStr := db.ToSQL(sqlFunc)
@@ -276,10 +281,10 @@ func (d *messageRepo) PullGroupsTotalOfflineMsg(req reqs.PullGroupsTotalOfflineM
 
 	querySql = `SELECT code, content, send_time, status, seq, message_id
                FROM message
-               WHERE to_uuid=? AND seq>?
+               WHERE to_uuid=? AND seq>? AND code=?
                LIMIT ?`
 	sqlFunc = func(tx *gorm.DB) *gorm.DB {
-		return tx.Raw(querySql, req.GUuid, req.LastSeq, OfflineMessagePerBatch)
+		return tx.Raw(querySql, req.GUuid, req.LastSeq, pb.PushCode_PC_GROUP_MESSAGE, OfflineMessagePerBatch)
 	}
 
 	rows, err := sqlFunc(db).Rows()

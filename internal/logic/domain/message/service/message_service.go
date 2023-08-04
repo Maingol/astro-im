@@ -186,7 +186,7 @@ func SendFistNoticeMsgToGroup(req reqs.SendMessageReq) error {
 	msg.MessageId = int64(id) % 10000000000000000
 
 	selfMessage := model.Message{
-		MessageId: int64(id),
+		MessageId: msg.MessageId,
 		FromUuid:  req.FromUuid,
 		ToUuid:    req.ReceiverUuid,
 		RequestId: nowMili,
@@ -216,6 +216,71 @@ func SendFistNoticeMsgToGroup(req reqs.SendMessageReq) error {
 		if uuid == req.FromUuid {
 			continue // 不必发给群主
 		}
+		rConn := connect.GetConn(uuid)
+		if rConn != nil {
+			rConn.Send(pb.PackageType_PT_MESSAGE, nowMili, msg, nil)
+		}
+	}
+
+	return nil
+}
+
+func SendGroupInfoUpdatedNoticeMsg(req reqs.SendMessageReq) error {
+	var msgType = int32(pb.PushCode_PC_UPDATE_GROUP)
+
+	nowMili := time.Now().UnixMilli()
+
+	protoMessage := model.ProtoMessage{
+		From: req.FromUuid,
+	}
+
+	protoMessageByte, err := json.Marshal(protoMessage)
+	if err != nil {
+		return errors.Wrapf(config.ApiErrServer, "[提示]SendGroupInfoUpdatedNoticeMsg json.Marshal err\n[详情]%v\n", err)
+	}
+
+	// 可以认为，序列号是后端给的，自增
+	seq, err := SeqService.GetUserNext(req.ReceiverUuid)
+	if err != nil {
+		return err
+	}
+
+	msg := &pb.Message{
+		Code:    msgType,
+		Content: protoMessageByte,
+	}
+
+	snowflake := sonyflake.NewSonyflake(sonyflake.Settings{})
+	id, err := snowflake.NextID()
+	if err != nil {
+		return errors.Wrapf(config.ApiErrServer, "[提示]snowflake.NextID() err\n[详情]%v\n", err)
+	}
+	msg.MessageId = int64(id) % 10000000000000000
+
+	selfMessage := model.Message{
+		MessageId: msg.MessageId,
+		FromUuid:  req.FromUuid,
+		ToUuid:    req.ReceiverUuid,
+		RequestId: nowMili,
+		Code:      msgType,
+		Content:   protoMessageByte,
+		Seq:       seq,
+		SendTime:  time.Unix(0, nowMili*1000000),
+		Status:    int32(pb.MessageStatus_MS_NORMAL),
+	}
+	err = repo.MessageRepo.Save(selfMessage)
+	if err != nil {
+		return err
+	}
+
+	// 查询所有群成员的uuid
+	mUuids, err := gu_repo.GroupUserRepo.QueryMembersUuid(req.ReceiverUuid)
+	if err != nil {
+		return err
+	}
+
+	// 给群里在线的用户发送这条群消息
+	for _, uuid := range mUuids {
 		rConn := connect.GetConn(uuid)
 		if rConn != nil {
 			rConn.Send(pb.PackageType_PT_MESSAGE, nowMili, msg, nil)

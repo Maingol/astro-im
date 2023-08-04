@@ -3,6 +3,7 @@ package main
 import (
 	"gitee.com/starlink-world/astro-im/config"
 	"gitee.com/starlink-world/astro-im/internal/service"
+	"gitee.com/starlink-world/astro-im/internal/task"
 	"gitee.com/starlink-world/astro-im/pkg/logger"
 	"github.com/urfave/cli/v2"
 	"go.uber.org/zap"
@@ -28,6 +29,9 @@ func appRun(c *cli.Context) error {
 		return err
 	}
 	config.GlobalConf = servConfig
+
+	// 执行群头像拼接任务
+	go task.RunTaskMakeGroupAvatar()
 
 	s := service.NewServers(servConfig)
 	if err := s.Start(); err != nil {

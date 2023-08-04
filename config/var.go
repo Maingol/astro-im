@@ -18,6 +18,9 @@ type GlobalConfig struct {
 
 	// 表单验证的通用翻译器
 	T ut.Translator
+
+	// 拼接九宫格头像
+	AvatarTaskChan chan string
 }
 
 var GlobalConf *GlobalConfig

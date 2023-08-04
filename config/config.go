@@ -45,6 +45,8 @@ func (c *ServiceConfig) Init(confFile string) error {
 		return err
 	}
 
+	// 初始化channel
+	c.Config.AvatarTaskChan = make(chan string, 10240)
 	return nil
 }
 

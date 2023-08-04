@@ -25,6 +25,8 @@ func CreateOneGroup(req reqs.CreateGroupReq) error {
 		return err
 	}
 
+	config.GlobalConf.AvatarTaskChan <- group.GUuid
+
 	msg := model.GroupNoticeMsgRule{
 		Text:            "you invited {1} to join the group chat",
 		Rule:            map[string][]string{"{1}": req.Members},

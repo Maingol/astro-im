@@ -11,7 +11,7 @@ type GeneralRes struct {
 type SendMessageReq struct {
 	FromUuid     string `json:"from_uuid" binding:"required,uuid"`     //发送者uuid
 	ReceiverUuid string `json:"receiver_uuid" binding:"required,uuid"` //接收者uuid
-	Content      string `json:"content" binding:"required"`            //消息内容
+	Content      string `json:"content"`                               //消息内容
 }
 
 type SearchFriendReq struct {
