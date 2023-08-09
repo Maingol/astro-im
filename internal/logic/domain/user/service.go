@@ -30,3 +30,7 @@ func SearchFriendByEmail(req reqs.SearchFriendReq) (*reqs.SearchFriendRes, error
 
 	return res, nil
 }
+
+func GetUserInfo(req reqs.GetUserInfoReq) (*User, error) {
+	return Repo.GetUserInfoByUUID(req.UUID)
+}

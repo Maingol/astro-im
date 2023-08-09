@@ -4,8 +4,10 @@ import (
 	"gitee.com/starlink-world/astro-im/config"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/group/entity"
 	"gitee.com/starlink-world/astro-im/internal/logic/reqs"
+	"gitee.com/starlink-world/astro-im/pkg/proto/pb"
 	"github.com/pkg/errors"
 	"gorm.io/gorm"
+	"time"
 )
 
 type groupUserRepo struct{}
@@ -117,6 +119,66 @@ func (*groupUserRepo) QueryMembers(req reqs.QueryGroupMembersReq) ([]reqs.QueryG
 	return members, nil
 }
 
+func (*groupUserRepo) AddGroupMembers(req reqs.AddGroupMembersReq) error {
+	db := config.GlobalConf.MysqlConn
+
+	// 检查群组是否存在
+	var groupPkId int64
+	if err := db.Table("group").Select("id").Where("g_uuid = ?", req.GUuid).Scan(&groupPkId).Error; err != nil {
+		return errors.Wrapf(config.ApiErrServer, "Error checking group existence: %v", err)
+	}
+
+	if groupPkId == 0 {
+		return errors.Wrapf(config.ApiErrGroupNotFound, "Group with UUID %s not found", req.GUuid)
+	}
+
+	now := time.Now().Unix()
+	updateSql := `update group_user set last_ack_seq=(select max(seq) from  message WHERE to_uuid=?)
+				WHERE g_uuid=? and user_id=?`
+	for _, memberID := range req.Members {
+		// 检查用户是否存在
+		var userPkId int64
+		if err := db.Table("user").Select("id").Where("uuid = ?", memberID).Scan(&userPkId).Error; err != nil {
+			return errors.Wrapf(config.ApiErrServer, "Error checking member existence: %v", err)
+		}
+
+		if userPkId == 0 {
+			return errors.Wrapf(config.ApiErrUserNotFound, "Member with UUID %s not found", memberID)
+		}
+
+		// 检查用户是否已经是群组成员
+		var guPkId int64
+		if err := db.Table("group_user").Select("id").Where("g_uuid = ? AND user_id = ?", req.GUuid, memberID).Scan(&guPkId).Error; err != nil {
+			return errors.Wrapf(config.ApiErrServer, "Error checking member group existence: %v", err)
+		}
+
+		if guPkId > 0 {
+			continue
+		}
+
+		groupMember := entity.GroupUser{
+			GUuid:      req.GUuid,
+			UserId:     memberID,
+			MemberType: int(pb.MemberType_GMT_MEMBER), // Assuming members are added as regular members
+			Created:    now,
+			Updated:    now,
+		}
+
+		if err := db.Create(&groupMember).Error; err != nil {
+			return errors.Wrapf(config.ApiErrServer, "Error inserting member into group_user table: %v", err)
+		}
+
+		// 禁止新成员查看群内历史消息
+		if err := db.Exec(updateSql, req.GUuid, req.GUuid, memberID).Error; err != nil {
+			return errors.Wrapf(config.ApiErrServer, "Error update new member's last_ack_seq: %v", err)
+		}
+	}
+
+	config.GlobalConf.AvatarTaskChan <- req.GUuid
+
+	return nil
+}
+
 // Save 将用户添加到群组
 func (*groupUserRepo) Save(groupUser *entity.GroupUser) error {
 	db := config.GlobalConf.MysqlConn
@@ -166,4 +228,20 @@ func (d *groupUserRepo) AckGroupMsg(gUuid, userId string, seq int64) error {
 		return errors.Wrapf(config.ApiErrServer, "[提示]sql语句执行出错 sql内容：{ %s }\n[详情]%v\n", sqlStr, err)
 	}
 	return nil
+}
+
+func (d *groupUserRepo) GetGroupOwner(gUuid string) (string, error) {
+	db := config.GlobalConf.MysqlConn
+
+	var oUuid string
+	sqlFunc := func(tx *gorm.DB) *gorm.DB {
+		return tx.Raw("select user_id from group_user where g_uuid=? and member_type=? limit 1", gUuid, pb.MemberType_GMT_ADMIN).Scan(&oUuid)
+	}
+	err := sqlFunc(db).Error
+	if err != nil {
+		sqlStr := db.ToSQL(sqlFunc)
+		return "", errors.Wrapf(config.ApiErrServer, "[提示]sql语句执行出错 sql内容：{ %s }\n[详情]%v\n", sqlStr, err)
+	}
+
+	return oUuid, nil
 }

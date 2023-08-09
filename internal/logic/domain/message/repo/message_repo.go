@@ -3,6 +3,7 @@ package repo
 import (
 	"context"
 	"gitee.com/starlink-world/astro-im/config"
+	"gitee.com/starlink-world/astro-im/internal/logic/domain/group/repo"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/message/model"
 	"gitee.com/starlink-world/astro-im/internal/logic/reqs"
 	"gitee.com/starlink-world/astro-im/pkg/proto/pb"
@@ -188,25 +189,25 @@ func (d *messageRepo) PullGroupsLastOfflineMsg(req reqs.PullGroupsLastOfflineMsg
 	querySql := `SELECT t3.to_uuid, t3.code, t3.content, t3.send_time, t3.status, t3.seq, t3.message_id, t4.last_ack_seq
 				FROM message t3
 				JOIN (
-				  SELECT g_uuid, last_ack_seq
-				  FROM group_user
-				  WHERE user_id = ?
-				) t4 ON t3.to_uuid = t4.g_uuid
-				JOIN (
-				  SELECT MAX(seq) AS seq, to_uuid
-				  FROM message t1
-				  LEFT JOIN (
 					SELECT g_uuid, last_ack_seq
 					FROM group_user
 					WHERE user_id = ?
-				  ) t2 ON t1.to_uuid = t2.g_uuid
-				  GROUP BY to_uuid
+				) t4 ON t3.to_uuid = t4.g_uuid AND t3.code=?
+				JOIN (
+					SELECT MAX(seq) AS seq, to_uuid
+					FROM message t1
+					JOIN (
+						SELECT g_uuid, last_ack_seq
+						FROM group_user
+						WHERE user_id = ?
+					) t2 ON t1.to_uuid = t2.g_uuid and t1.code=?
+					GROUP BY to_uuid
 				) t5 ON t3.to_uuid = t5.to_uuid AND t3.seq = t5.seq
 				WHERE t3.seq>t4.last_ack_seq
-				AND t3.code=?`
+				ORDER BY t3.send_time`
 
 	sqlFunc := func(tx *gorm.DB) *gorm.DB {
-		return tx.Raw(querySql, req.UUID, req.UUID, pb.PushCode_PC_GROUP_MESSAGE)
+		return tx.Raw(querySql, req.UUID, pb.PushCode_PC_GROUP_MESSAGE, req.UUID, pb.PushCode_PC_GROUP_MESSAGE)
 	}
 
 	rows, err := sqlFunc(db).Rows()
@@ -233,6 +234,22 @@ func (d *messageRepo) PullGroupsLastOfflineMsg(req reqs.PullGroupsLastOfflineMsg
 			return nil, errors.Wrapf(config.ApiErrServer, "[提示]rows.Scan err：\n[详情]%v\n", err)
 		}
 
+		var unreadNum int32
+		if lastAckSeq == 0 {
+			lastSeqBeforeVisible, err := repo.GroupRepo.GetLastSeqBeforeVisible(toUUID)
+			if err != nil {
+				return nil, err
+			}
+
+			if lastSeqBeforeVisible == 0 {
+				continue
+			} else {
+				unreadNum = int32(seq) - lastSeqBeforeVisible
+			}
+		} else {
+			unreadNum = int32(seq) - int32(lastAckSeq)
+		}
+
 		res = append(res, reqs.PullGroupsLastOfflineMsgRes{
 			GUuid: toUUID,
 			LastMsg: &pb.Message{
@@ -243,7 +260,7 @@ func (d *messageRepo) PullGroupsLastOfflineMsg(req reqs.PullGroupsLastOfflineMsg
 				SendTime:  sendTime.UnixMilli(),
 				Status:    status,
 			},
-			UnreadNum: int32(seq - lastAckSeq),
+			UnreadNum: unreadNum,
 		})
 	}
 
@@ -254,7 +271,7 @@ func (d *messageRepo) PullGroupsTotalOfflineMsg(req reqs.PullGroupsTotalOfflineM
 	db := config.GlobalConf.MysqlConn
 
 	var querySql string
-	if req.LastSeq == -1 { //拉取第一页消息
+	if req.LastSeq == 0 { //拉取第一页消息
 		querySql = `SELECT last_ack_seq FROM group_user WHERE g_uuid=? AND user_id=?`
 		sqlFunc := func(tx *gorm.DB) *gorm.DB {
 			return tx.Raw(querySql, req.GUuid, req.MUuid).Scan(&req.LastSeq)
@@ -263,10 +280,6 @@ func (d *messageRepo) PullGroupsTotalOfflineMsg(req reqs.PullGroupsTotalOfflineM
 			sqlStr := db.ToSQL(sqlFunc)
 			return nil, errors.Wrapf(config.ApiErrServer, "[提示]sql语句执行出错 sql内容：{ %s }\n[详情]%v\n", sqlStr, err)
 		}
-	}
-
-	if req.LastSeq == 0 { //当req.LastSeq为0时，序号为0的消息也要拉取出来
-		req.LastSeq -= 1
 	}
 
 	var count int32

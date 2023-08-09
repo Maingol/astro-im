@@ -70,34 +70,66 @@ func (*groupRepo) Get(gUuid string) (*entity.Group, error) {
 	return GroupDao.Get(gUuid)
 }
 
-func (d *groupRepo) NeedNoticeInvitedToGroup(gUuid string) (bool, error) {
+func (d *groupRepo) IsGroupVisible(gUuid string) (bool, error) {
 	db := config.GlobalConf.MysqlConn
 
-	var extra string
+	var avisible int32
 	sqlFunc := func(tx *gorm.DB) *gorm.DB {
-		return tx.Raw("select extra from `group` where g_uuid=?", gUuid).Scan(&extra)
+		return tx.Raw("select avisible_to_nm from `group` where g_uuid=?", gUuid).Scan(&avisible)
 	}
 	if err := sqlFunc(db).Error; err != nil {
 		sqlStr := db.ToSQL(sqlFunc)
 		return false, errors.Wrapf(config.ApiErrServer, "[提示]sql语句执行出错 sql内容：{ %s }\n[详情]%v\n", sqlStr, err)
 	}
 
-	if extra == "" {
+	if avisible == 1 {
 		return true, nil
 	}
 
-	var m map[string]interface{}
-	if err := json.Unmarshal([]byte(extra), &m); err != nil {
-		return false, errors.Wrapf(config.ApiErrServer, "[提示]json.Unmarshal err \n[详情]%v\n", err)
-	}
-
-	if val, ok := m["invited_to_group_noticed"]; ok {
-		if ok && val.(bool) == true {
-			return false, nil
-		}
-	}
-
 	return false, nil
+}
+
+func (d *groupRepo) SetGroupAvisible(gUuid string) error {
+	db := config.GlobalConf.MysqlConn
+
+	sqlFunc := func(tx *gorm.DB) *gorm.DB {
+		return tx.Exec("update `group` set avisible_to_nm=1 where g_uuid=?", gUuid)
+	}
+	if err := sqlFunc(db).Error; err != nil {
+		sqlStr := db.ToSQL(sqlFunc)
+		return errors.Wrapf(config.ApiErrServer, "[提示]sql语句执行出错 sql内容：{ %s }\n[详情]%v\n", sqlStr, err)
+	}
+
+	return nil
+}
+
+func (d *groupRepo) SetLastSeqBeforeVisible(gUuid string) error {
+	db := config.GlobalConf.MysqlConn
+
+	sqlFunc := func(tx *gorm.DB) *gorm.DB {
+		return tx.Exec("update `group` set last_seq_before_visible=(select max(seq) from  message WHERE to_uuid=?) WHERE g_uuid=?", gUuid, gUuid)
+	}
+	if err := sqlFunc(db).Error; err != nil {
+		sqlStr := db.ToSQL(sqlFunc)
+		return errors.Wrapf(config.ApiErrServer, "[提示]sql语句执行出错 sql内容：{ %s }\n[详情]%v\n", sqlStr, err)
+	}
+
+	return nil
+}
+
+func (d *groupRepo) GetLastSeqBeforeVisible(gUuid string) (int32, error) {
+	db := config.GlobalConf.MysqlConn
+
+	var lastSeq int32
+	sqlFunc := func(tx *gorm.DB) *gorm.DB {
+		return tx.Raw("select last_seq_before_visible from `group` where g_uuid=?", gUuid).Scan(&lastSeq)
+	}
+	if err := sqlFunc(db).Error; err != nil {
+		sqlStr := db.ToSQL(sqlFunc)
+		return 0, errors.Wrapf(config.ApiErrServer, "[提示]sql语句执行出错 sql内容：{ %s }\n[详情]%v\n", sqlStr, err)
+	}
+
+	return lastSeq, nil
 }
 
 func (d *groupRepo) FinishNoticeInvitedToGroup(gUuid string) error {

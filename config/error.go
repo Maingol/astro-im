@@ -16,6 +16,7 @@ var (
 	ApiErrUserNotFound     = NewApiError(100002, "user not found")
 	ApiErrAlreadyIsFriend  = NewApiError(100003, "already is friend")
 	ApiErrMembersNotEnough = NewApiError(100004, "when creating a group, you must select at least two members")
+	ApiErrGroupNotFound    = NewApiError(100005, "group not found")
 )
 
 // 有了这个接口，则ApiError变为error类型

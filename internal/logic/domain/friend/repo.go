@@ -4,6 +4,7 @@ import (
 	"gitee.com/starlink-world/astro-im/config"
 	"gitee.com/starlink-world/astro-im/internal/logic/reqs"
 	"github.com/pkg/errors"
+	"sort"
 
 	"gorm.io/gorm"
 )
@@ -93,5 +94,10 @@ func (*repo) GetFriendsApply(uuid string) ([]*reqs.GetFriendApplyListResOne, err
 		sqlStr := db.ToSQL(sqlFunc)
 		return nil, errors.Wrapf(config.ApiErrServer, "[提示]sql语句执行出错 sql内容：{ %s }\n[详情]%v\n", sqlStr, err)
 	}
+
+	sort.Slice(friends, func(i, j int) bool {
+		return friends[i].CreateTime < friends[j].CreateTime
+	})
+
 	return friends, nil
 }

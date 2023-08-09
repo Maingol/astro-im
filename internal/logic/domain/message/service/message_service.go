@@ -22,11 +22,10 @@ type messageService struct{}
 
 var MessageService = new(messageService)
 
-// SendMessage 将消息发送给用户
-func SendMessage(req reqs.SendMessageReq, fromServerToOne bool) error {
+func GetMsgType(content string) (int32, error) {
 	var pm model.ProtoMessage
-	if err := json.Unmarshal([]byte(req.Content), &pm); err != nil {
-		return errors.Wrapf(config.ApiErrServer, "[提示]json.Unmarshal err\n[详情]%v\n", err)
+	if err := json.Unmarshal([]byte(content), &pm); err != nil {
+		return 0, errors.Wrapf(config.ApiErrServer, "[提示]json.Unmarshal err\n[详情]%v\n", err)
 	}
 
 	var msgType int32
@@ -36,6 +35,11 @@ func SendMessage(req reqs.SendMessageReq, fromServerToOne bool) error {
 		msgType = int32(pb.PushCode_PC_GROUP_MESSAGE)
 	}
 
+	return msgType, nil
+}
+
+// SendMessageToSingleFriend 将消息发送给用户
+func SendMessageToSingleFriend(req reqs.SendMessageReq) error {
 	var (
 		seq int64 = 0
 		err error
@@ -44,7 +48,7 @@ func SendMessage(req reqs.SendMessageReq, fromServerToOne bool) error {
 	nowMili := time.Now().UnixMilli()
 
 	msg := &pb.Message{
-		Code:     msgType,
+		Code:     int32(pb.PushCode_PC_USER_MESSAGE),
 		Content:  []byte(req.Content),
 		SendTime: nowMili,
 		Status:   pb.MessageStatus_MS_NORMAL,
@@ -64,62 +68,14 @@ func SendMessage(req reqs.SendMessageReq, fromServerToOne bool) error {
 	}
 	msg.MessageId = int64(id) % 10000000000000000 //前端出现了精度丢失，所以保留结果后16位
 
-	if pm.ConversationType == model.ConversationTypeGroup && !fromServerToOne {
-		needNotice, err := gu_repo.GroupRepo.NeedNoticeInvitedToGroup(req.ReceiverUuid)
-		if err != nil {
-			return err
-		}
-
-		if needNotice {
-			if err = SendFistNoticeMsgToGroup(reqs.SendMessageReq{
-				FromUuid:     req.FromUuid,
-				ReceiverUuid: req.ReceiverUuid,
-			}); err != nil {
-				return err
-			}
-		}
-
-		selfMessage := model.Message{
-			MessageId: msg.MessageId,
-			FromUuid:  req.FromUuid,
-			ToUuid:    req.ReceiverUuid,
-			RequestId: nowMili,
-			Code:      msgType,
-			Content:   []byte(req.Content),
-			Seq:       seq,
-			SendTime:  time.Unix(0, nowMili*1000000),
-			Status:    int32(pb.MessageStatus_MS_NORMAL),
-		}
-		err = repo.MessageRepo.Save(selfMessage)
-		if err != nil {
-			return err
-		}
-
-		// 查询所有群成员的uuid
-		mUuids, err := gu_repo.GroupUserRepo.QueryMembersUuid(req.ReceiverUuid)
-		if err != nil {
-			return err
-		}
-
-		// 给群里在线的用户发送这条群消息
-		for _, uuid := range mUuids {
-			rConn := connect.GetConn(uuid)
-			if rConn != nil {
-				rConn.Send(pb.PackageType_PT_MESSAGE, nowMili, msg, nil)
-			}
-		}
+	// 获取发送者对应的ws连接
+	sConn := connect.GetConn(req.FromUuid)
+	if sConn == nil {
+		// 消息发送者不在线，直接返回
 		return nil
 	}
+	sConn.Send(pb.PackageType_PT_MESSAGE, nowMili, msg, nil)
 
-	// 获取发送者对应的ws连接
-	if !fromServerToOne { // 建群时的系统消息："你邀请xxx、xxx、xxx加入了群聊"，fromServerToOne为true
-		sConn := connect.GetConn(req.FromUuid)
-		if sConn == nil {
-			// 消息发送者不在线，直接返回
-			return nil
-		}
-		sConn.Send(pb.PackageType_PT_MESSAGE, nowMili, msg, nil)
-	}
 	// 获取接收者对应的ws连接
 	rConn := connect.GetConn(req.ReceiverUuid)
 	if rConn == nil {
@@ -135,15 +91,105 @@ func SendMessage(req reqs.SendMessageReq, fromServerToOne bool) error {
 	return nil
 }
 
-func SendFistNoticeMsgToGroup(req reqs.SendMessageReq) error {
-	noticeMsg := model.GroupNoticeMsgRule{
-		Text: "{1} invited you to join the group chat",
-		Rule: map[string][]string{"{1}": {req.FromUuid}},
+// SendMessageToGroup 将消息发送给群组
+func SendMessageToGroup(req reqs.SendMessageReq, msgRule *model.GroupNoticeMsgRule) error {
+	nowMili := time.Now().UnixMilli()
+
+	msg := &pb.Message{
+		Code:     int32(pb.PushCode_PC_GROUP_MESSAGE),
+		Content:  []byte(req.Content),
+		SendTime: nowMili,
+		Status:   pb.MessageStatus_MS_NORMAL,
 	}
 
-	msgByte, err := json.Marshal(noticeMsg)
+	// 可以认为，序列号是后端给的，自增
+	seq, err := SeqService.GetUserNext(req.ReceiverUuid)
 	if err != nil {
-		return errors.Wrapf(config.ApiErrServer, "[提示]json.Marshal err\n[详情]%v\n", err)
+		return err
+	}
+	msg.Seq = seq
+
+	snowflake := sonyflake.NewSonyflake(sonyflake.Settings{})
+	id, err := snowflake.NextID()
+	if err != nil {
+		return errors.Wrapf(config.ApiErrServer, "[提示]snowflake.NextID() err\n[详情]%v\n", err)
+	}
+	msg.MessageId = int64(id) % 10000000000000000 //前端出现了精度丢失，所以保留结果后16位
+
+	selfMessage := model.Message{
+		MessageId: msg.MessageId,
+		FromUuid:  req.FromUuid,
+		ToUuid:    req.ReceiverUuid,
+		RequestId: nowMili,
+		Code:      int32(pb.PushCode_PC_GROUP_MESSAGE),
+		Content:   []byte(req.Content),
+		Seq:       seq,
+		SendTime:  time.Unix(0, nowMili*1000000),
+		Status:    int32(pb.MessageStatus_MS_NORMAL),
+	}
+	err = repo.MessageRepo.Save(selfMessage)
+	if err != nil {
+		return err
+	}
+
+	// 查询所有群成员的uuid
+	mUuids, err := gu_repo.GroupUserRepo.QueryMembersUuid(req.ReceiverUuid)
+	if err != nil {
+		return err
+	}
+
+	if msgRule != nil {
+		if msgRule.WhiteUuid != "" {
+			// 获取发送者对应的ws连接
+			sConn := connect.GetConn(msgRule.WhiteUuid)
+			if sConn == nil {
+				// 消息发送者不在线，直接返回
+				return nil
+			}
+			sConn.Send(pb.PackageType_PT_MESSAGE, nowMili, msg, nil)
+			return nil
+		}
+
+		if msgRule.BlackUuid != "" {
+			for _, uuid := range mUuids {
+				if uuid == msgRule.BlackUuid {
+					continue
+				}
+				rConn := connect.GetConn(uuid)
+				if rConn != nil {
+					rConn.Send(pb.PackageType_PT_MESSAGE, nowMili, msg, nil)
+				}
+			}
+			return nil
+		}
+	}
+
+	for _, uuid := range mUuids {
+		rConn := connect.GetConn(uuid)
+		if rConn != nil {
+			rConn.Send(pb.PackageType_PT_MESSAGE, nowMili, msg, nil)
+		}
+	}
+	return nil
+}
+
+func SendGroupNoticeMsg(gUuid string, msgRule *model.GroupNoticeMsgRule) error {
+	isGroupVisible, err := gu_repo.GroupRepo.IsGroupVisible(gUuid)
+	if err != nil {
+		return err
+	}
+
+	if !isGroupVisible {
+		oUuid, err := gu_repo.GroupUserRepo.GetGroupOwner(gUuid)
+		if err != nil {
+			return err
+		}
+		msgRule.WhiteUuid = oUuid
+	}
+
+	msgByte, err := json.Marshal(msgRule)
+	if err != nil {
+		return errors.Wrapf(config.ApiErrServer, "[提示]CreateOneGroup json.Marshal err\n[详情]%v\n", err)
 	}
 
 	protoMessageContent := model.ProtoMessageContent{
@@ -154,9 +200,9 @@ func SendFistNoticeMsgToGroup(req reqs.SendMessageReq) error {
 	now := time.Now().UnixMilli()
 	protoMessage := model.ProtoMessage{
 		ConversationType: model.ConversationTypeGroup,
-		From:             req.FromUuid,
+		From:             gUuid,
 		MessageID:        now,
-		Target:           req.ReceiverUuid,
+		Target:           gUuid,
 		Timestamp:        now,
 		Content:          protoMessageContent,
 	}
@@ -166,63 +212,13 @@ func SendFistNoticeMsgToGroup(req reqs.SendMessageReq) error {
 		return errors.Wrapf(config.ApiErrServer, "[提示]CreateOneGroup json.Marshal err\n[详情]%v\n", err)
 	}
 
-	var msgType = int32(pb.PushCode_PC_GROUP_MESSAGE)
-
-	nowMili := time.Now().UnixMilli()
-
-	msg := &pb.Message{
-		Code:     msgType,
-		Content:  protoMessageByte,
-		SendTime: nowMili,
-		Status:   pb.MessageStatus_MS_NORMAL,
-		Seq:      0,
+	sendMsgReq := reqs.SendMessageReq{
+		FromUuid:     gUuid,
+		ReceiverUuid: gUuid,
+		Content:      string(protoMessageByte),
 	}
 
-	snowflake := sonyflake.NewSonyflake(sonyflake.Settings{})
-	id, err := snowflake.NextID()
-	if err != nil {
-		return errors.Wrapf(config.ApiErrServer, "[提示]snowflake.NextID() err\n[详情]%v\n", err)
-	}
-	msg.MessageId = int64(id) % 10000000000000000
-
-	selfMessage := model.Message{
-		MessageId: msg.MessageId,
-		FromUuid:  req.FromUuid,
-		ToUuid:    req.ReceiverUuid,
-		RequestId: nowMili,
-		Code:      msgType,
-		Content:   protoMessageByte,
-		Seq:       0,
-		SendTime:  time.Unix(0, nowMili*1000000),
-		Status:    int32(pb.MessageStatus_MS_NORMAL),
-	}
-	err = repo.MessageRepo.Save(selfMessage)
-	if err != nil {
-		return err
-	}
-
-	if err = gu_repo.GroupRepo.FinishNoticeInvitedToGroup(req.ReceiverUuid); err != nil {
-		return err
-	}
-
-	// 查询所有群成员的uuid
-	mUuids, err := gu_repo.GroupUserRepo.QueryMembersUuid(req.ReceiverUuid)
-	if err != nil {
-		return err
-	}
-
-	// 给群里在线的用户发送这条群消息
-	for _, uuid := range mUuids {
-		if uuid == req.FromUuid {
-			continue // 不必发给群主
-		}
-		rConn := connect.GetConn(uuid)
-		if rConn != nil {
-			rConn.Send(pb.PackageType_PT_MESSAGE, nowMili, msg, nil)
-		}
-	}
-
-	return nil
+	return SendMessageToGroup(sendMsgReq, msgRule)
 }
 
 func SendGroupInfoUpdatedNoticeMsg(req reqs.SendMessageReq) error {
@@ -239,12 +235,6 @@ func SendGroupInfoUpdatedNoticeMsg(req reqs.SendMessageReq) error {
 		return errors.Wrapf(config.ApiErrServer, "[提示]SendGroupInfoUpdatedNoticeMsg json.Marshal err\n[详情]%v\n", err)
 	}
 
-	// 可以认为，序列号是后端给的，自增
-	seq, err := SeqService.GetUserNext(req.ReceiverUuid)
-	if err != nil {
-		return err
-	}
-
 	msg := &pb.Message{
 		Code:    msgType,
 		Content: protoMessageByte,
@@ -257,6 +247,7 @@ func SendGroupInfoUpdatedNoticeMsg(req reqs.SendMessageReq) error {
 	}
 	msg.MessageId = int64(id) % 10000000000000000
 
+	// 群更新消息不在聊天页面展示，seq序号为0
 	selfMessage := model.Message{
 		MessageId: msg.MessageId,
 		FromUuid:  req.FromUuid,
@@ -264,7 +255,6 @@ func SendGroupInfoUpdatedNoticeMsg(req reqs.SendMessageReq) error {
 		RequestId: nowMili,
 		Code:      msgType,
 		Content:   protoMessageByte,
-		Seq:       seq,
 		SendTime:  time.Unix(0, nowMili*1000000),
 		Status:    int32(pb.MessageStatus_MS_NORMAL),
 	}

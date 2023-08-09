@@ -35,7 +35,7 @@ func (*repo) GetUserInfoByUUID(uuid string) (*User, error) {
 	user := User{}
 	db := config.GlobalConf.MysqlConn
 	sqlFunc := func(tx *gorm.DB) *gorm.DB {
-		return tx.First(&user, "uuid = ?", uuid)
+		return tx.First(&user, "uuid = ? and is_del != 1", uuid)
 	}
 	err := sqlFunc(db).Error
 	if err != nil {

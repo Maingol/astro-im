@@ -84,10 +84,16 @@ type GetOfflineMsgRes struct {
 
 type CreateGroupReq struct {
 	OUuid        string   `json:"o_uuid" binding:"required,uuid"` // 群组创建者
-	Members      []string `json:"members"`                        // 群成员，数量必须大于2
+	Members      []string `json:"members" binding:"required"`     // 群成员，数量必须大于2
 	GroupName    string   `json:"group_name" binding:"required"`  // 群组名称
 	Introduction string   `json:"introduction"`                   // 群简介
 	Extra        string   `json:"extra"`                          // 附加字段
+}
+
+type AddGroupMembersReq struct {
+	GUuid   string   `json:"g_uuid" binding:"required,uuid"`  // 群组创建者
+	Inviter string   `json:"inviter" binding:"required,uuid"` // 邀请发起者
+	Members []string `json:"members" binding:"required"`      // 群成员
 }
 
 type QueryGroupMembersReq struct {
@@ -120,7 +126,7 @@ type PullGroupsLastOfflineMsgRes struct {
 type PullGroupsTotalOfflineMsgReq struct {
 	GUuid   string `json:"g_uuid" binding:"required,uuid"` // 群uuid
 	MUuid   string `json:"m_uuid" binding:"required,uuid"` // 用户uuid
-	LastSeq int32  `json:"last_seq" binding:"required"`    // 已拉取完成的最后一条seq
+	LastSeq int32  `json:"last_seq"`                       // 已拉取完成的最后一条seq
 }
 
 type PullGroupsTotalOfflineMsgRes struct {
@@ -133,4 +139,8 @@ type AckGroupMsgReq struct {
 	GUuid  string `json:"g_uuid" binding:"required,uuid"`
 	UserId string `json:"user_id" binding:"required,uuid"`
 	Seq    int64  `json:"seq" binding:"required"`
+}
+
+type GetUserInfoReq struct {
+	UUID string `json:"uuid" binding:"required,uuid"`
 }

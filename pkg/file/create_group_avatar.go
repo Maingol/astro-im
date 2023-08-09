@@ -6,11 +6,15 @@ import (
 	"encoding/json"
 	"fmt"
 	"gitee.com/starlink-world/astro-im/pkg/logger"
+	"gitee.com/starlink-world/astro-im/pkg/util"
 	"github.com/disintegration/imaging"
 	"github.com/pkg/errors"
 	"go.uber.org/zap"
 	"image"
 	"image/color"
+	_ "image/gif"
+	_ "image/jpeg"
+	_ "image/png"
 	"io"
 	"io/ioutil"
 	"math"
@@ -29,6 +33,7 @@ const (
 )
 
 func MakeGroupAvatar(avatars []string) (string, error) {
+	defer util.RecoverPanic(logger.Logger)
 	// 下载头像
 	m := multiGetImages(avatars)
 	// 拼接头像

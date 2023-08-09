@@ -4,15 +4,17 @@ import (
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/friend"
 	gu_repo "gitee.com/starlink-world/astro-im/internal/logic/domain/group/repo"
 	group_service "gitee.com/starlink-world/astro-im/internal/logic/domain/group/service"
+	"gitee.com/starlink-world/astro-im/internal/logic/domain/message/model"
 	message_service "gitee.com/starlink-world/astro-im/internal/logic/domain/message/service"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/user"
 	"gitee.com/starlink-world/astro-im/internal/logic/reqs"
+	"gitee.com/starlink-world/astro-im/pkg/proto/pb"
 	"gitee.com/starlink-world/astro-im/pkg/validate"
 	"github.com/gin-gonic/gin"
 	"net/http"
 )
 
-// @Summary  发送单聊消息
+// @Summary  发送消息
 // @Description
 // @Tags     消息
 // todo 鉴权字段
@@ -29,7 +31,57 @@ func SendMessageToFriend(ctx *gin.Context) {
 		return
 	}
 
-	if err := message_service.SendMessage(req, false); err != nil {
+	msgType, err := message_service.GetMsgType(req.Content)
+	if err != nil {
+		ctx.AbortWithError(http.StatusOK, err)
+		return
+	}
+
+	if msgType == int32(pb.PushCode_PC_GROUP_MESSAGE) {
+		isGroupVisible, err := gu_repo.GroupRepo.IsGroupVisible(req.ReceiverUuid)
+		if err != nil {
+			ctx.AbortWithError(http.StatusOK, err)
+			return
+		}
+
+		if !isGroupVisible {
+			if err = gu_repo.GroupRepo.SetGroupAvisible(req.ReceiverUuid); err != nil {
+				ctx.AbortWithError(http.StatusOK, err)
+				return
+			}
+
+			if err = gu_repo.GroupRepo.SetLastSeqBeforeVisible(req.ReceiverUuid); err != nil {
+				ctx.AbortWithError(http.StatusOK, err)
+				return
+			}
+
+			msgRule := model.GroupNoticeMsgRule{
+				Text:      "{1} invited you to join the group chat",
+				Rule:      map[string][]string{"{1}": {req.FromUuid}},
+				BlackUuid: req.FromUuid,
+			}
+
+			if err = message_service.SendGroupNoticeMsg(req.ReceiverUuid, &msgRule); err != nil {
+				ctx.AbortWithError(http.StatusOK, err)
+				return
+			}
+		}
+
+		if err = message_service.SendMessageToGroup(req, nil); err != nil {
+			ctx.AbortWithError(http.StatusOK, err)
+			return
+		}
+
+		ctx.JSON(http.StatusOK, reqs.GeneralRes{
+			Code: http.StatusOK,
+			Msg:  http.StatusText(http.StatusOK),
+			Data: true,
+		})
+
+		return
+	}
+
+	if err := message_service.SendMessageToSingleFriend(req); err != nil {
 		ctx.AbortWithError(http.StatusOK, err)
 		return
 	}
@@ -269,6 +321,35 @@ func CreateGroup(ctx *gin.Context) {
 	})
 }
 
+// @Summary  添加群组成员
+// @Description
+// @Tags     群组
+// @Param    json  body  reqs.AddGroupMembersReq  true  "请求体"
+// @Produce  json
+// @Success  200   {object}  reqs.GeneralRes "成功"
+// @Failure  400   {string}  string          "参数错误"
+// @Failure  500   {string}  string          "服务错误"
+// @Router   /v1/group/members/add [POST]
+func AddGroupMembers(ctx *gin.Context) {
+	var req reqs.AddGroupMembersReq
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		validate.HandleValidatorError(ctx, err)
+		return
+	}
+
+	err := group_service.AddGroupMembers(req)
+	if err != nil {
+		ctx.AbortWithError(http.StatusOK, err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, reqs.GeneralRes{
+		Code: http.StatusOK,
+		Msg:  http.StatusText(http.StatusOK),
+		Data: true,
+	})
+}
+
 // @Summary  查询群组成员
 // @Description
 // @Tags     群组
@@ -411,5 +492,34 @@ func AckGroupMsg(ctx *gin.Context) {
 		Code: http.StatusOK,
 		Msg:  http.StatusText(http.StatusOK),
 		Data: true,
+	})
+}
+
+// @Summary  获取用户信息
+// @Description
+// @Tags     好友
+// @Param    json  body  reqs.AckGroupMsgReq  true  "请求体"
+// @Produce  json
+// @Success  200   {object}  reqs.GeneralRes "成功"
+// @Failure  400   {string}  string          "参数错误"
+// @Failure  500   {string}  string          "服务错误"
+// @Router   /v1/user/info/get [POST]
+func GetUserInfo(ctx *gin.Context) {
+	var req reqs.GetUserInfoReq
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		validate.HandleValidatorError(ctx, err)
+		return
+	}
+
+	data, err := user.GetUserInfo(req)
+	if err != nil {
+		ctx.AbortWithError(http.StatusOK, err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, reqs.GeneralRes{
+		Code: http.StatusOK,
+		Msg:  http.StatusText(http.StatusOK),
+		Data: data,
 	})
 }

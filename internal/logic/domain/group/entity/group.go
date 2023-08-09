@@ -15,16 +15,18 @@ const (
 
 // Group 群组
 type Group struct {
-	Id           int64       `json:"id"`                         // 群组id
-	GUuid        string      `json:"g_uuid"`                     // 群组唯一uuid
-	Name         string      `json:"name"`                       // 组名
-	AvatarUrl    string      `json:"avatar_url"`                 // 头像
-	Introduction string      `json:"introduction"`               // 群简介
-	UserNum      int32       `json:"user_num"`                   // 群组人数
-	Extra        string      `json:"extra"`                      // 附加字段
-	Created      int64       `json:"created"`                    // 创建时间
-	Updated      int64       `json:"updated"`                    // 更新时间
-	Members      []GroupUser `json:"members,omitempty" gorm:"-"` // 群组成员
+	Id                   int64       `json:"id"`                         // 群组id
+	GUuid                string      `json:"g_uuid"`                     // 群组唯一uuid
+	Name                 string      `json:"name"`                       // 组名
+	AvatarUrl            string      `json:"avatar_url"`                 // 头像
+	Introduction         string      `json:"introduction"`               // 群简介
+	UserNum              int32       `json:"user_num"`                   // 群组人数
+	Extra                string      `json:"extra"`                      // 附加字段
+	AvisibleToNm         int32       `json:"avisible_to_nm"`             // 1：对群成员可见 2：对群成员不可见
+	LastSeqBeforeVisible int32       `json:"last_seq_before_visible"`    // 群可见之前的最后一条消息的seq
+	Created              int64       `json:"created"`                    // 创建时间
+	Updated              int64       `json:"updated"`                    // 更新时间
+	Members              []GroupUser `json:"members,omitempty" gorm:"-"` // 群组成员
 }
 
 func (Group) TableName() string {

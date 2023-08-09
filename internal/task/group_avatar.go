@@ -39,23 +39,25 @@ func RunTaskMakeGroupAvatar() {
 			continue
 		}
 
-		groupAvatar, err := file.MakeGroupAvatar(memberAvatars)
-		if err != nil {
-			logger.Error("[RunTaskMakeGroupAvatar] file.MakeGroupAvatar err", zap.Error(err))
-			continue
+		if len(memberAvatars) <= 9 {
+			groupAvatar, err := file.MakeGroupAvatar(memberAvatars)
+			if err != nil {
+				logger.Error("[RunTaskMakeGroupAvatar] file.MakeGroupAvatar err", zap.Error(err))
+				continue
+			}
+
+			sqlFunc = func(tx *gorm.DB) *gorm.DB {
+				return tx.Exec(updateSql, groupAvatar, gUuid)
+			}
+			if err = sqlFunc(db).Error; err != nil {
+				sqlStr := db.ToSQL(sqlFunc)
+				newErr := errors.Wrapf(err, "[提示]sql语句执行出错 sql内容：{ %s }\n", sqlStr)
+				logger.Error("[RunTaskMakeGroupAvatar] run update sql err", zap.Error(newErr))
+				continue
+			}
 		}
 
-		sqlFunc = func(tx *gorm.DB) *gorm.DB {
-			return tx.Exec(updateSql, groupAvatar, gUuid)
-		}
-		if err = sqlFunc(db).Error; err != nil {
-			sqlStr := db.ToSQL(sqlFunc)
-			newErr := errors.Wrapf(err, "[提示]sql语句执行出错 sql内容：{ %s }\n", sqlStr)
-			logger.Error("[RunTaskMakeGroupAvatar] run update sql err", zap.Error(newErr))
-			continue
-		}
-
-		if err = service.SendGroupInfoUpdatedNoticeMsg(reqs.SendMessageReq{
+		if err := service.SendGroupInfoUpdatedNoticeMsg(reqs.SendMessageReq{
 			FromUuid:     gUuid,
 			ReceiverUuid: gUuid,
 		}); err != nil {

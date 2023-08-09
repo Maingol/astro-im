@@ -1,7 +1,6 @@
 package service
 
 import (
-	"encoding/json"
 	"gitee.com/starlink-world/astro-im/config"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/group/entity"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/group/repo"
@@ -9,8 +8,6 @@ import (
 	msg_repo "gitee.com/starlink-world/astro-im/internal/logic/domain/message/repo"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/message/service"
 	"gitee.com/starlink-world/astro-im/internal/logic/reqs"
-	"github.com/pkg/errors"
-	"time"
 )
 
 // CreateOneGroup 创建群组
@@ -27,44 +24,26 @@ func CreateOneGroup(req reqs.CreateGroupReq) error {
 
 	config.GlobalConf.AvatarTaskChan <- group.GUuid
 
-	msg := model.GroupNoticeMsgRule{
-		Text:            "you invited {1} to join the group chat",
-		Rule:            map[string][]string{"{1}": req.Members},
-		FromServerToOne: true,
+	msgRule := model.GroupNoticeMsgRule{
+		Text:      "you invited {1} to join the group chat",
+		Rule:      map[string][]string{"{1}": req.Members},
+		WhiteUuid: req.OUuid,
 	}
 
-	msgByte, err := json.Marshal(msg)
-	if err != nil {
-		return errors.Wrapf(config.ApiErrServer, "[提示]CreateOneGroup json.Marshal err\n[详情]%v\n", err)
+	return service.SendGroupNoticeMsg(group.GUuid, &msgRule)
+}
+
+func AddGroupMembers(req reqs.AddGroupMembersReq) error {
+	if err := repo.GroupUserRepo.AddGroupMembers(req); err != nil {
+		return err
 	}
 
-	protoMessageContent := model.ProtoMessageContent{
-		Type:        model.ContentTypeTipNotification,
-		PushContent: string(msgByte),
+	msgRule := model.GroupNoticeMsgRule{
+		Text: "{1} invited {2} to join the group chat",
+		Rule: map[string][]string{"{1}": {req.Inviter}, "{2}": req.Members},
 	}
 
-	now := time.Now().UnixMilli()
-	protoMessage := model.ProtoMessage{
-		ConversationType: model.ConversationTypeGroup,
-		From:             group.GUuid,
-		MessageID:        now,
-		Target:           req.OUuid,
-		Timestamp:        now,
-		Content:          protoMessageContent,
-	}
-
-	protoMessageByte, err := json.Marshal(protoMessage)
-	if err != nil {
-		return errors.Wrapf(config.ApiErrServer, "[提示]CreateOneGroup json.Marshal err\n[详情]%v\n", err)
-	}
-
-	sendMsgReq := reqs.SendMessageReq{
-		FromUuid:     group.GUuid,
-		ReceiverUuid: req.OUuid,
-		Content:      string(protoMessageByte),
-	}
-
-	return service.SendMessage(sendMsgReq, true)
+	return service.SendGroupNoticeMsg(req.GUuid, &msgRule)
 }
 
 // QueryGroupMember 查询群组成员
