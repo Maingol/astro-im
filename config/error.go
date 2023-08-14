@@ -10,13 +10,16 @@ type ApiError struct {
 }
 
 var (
-	ApiErrBadRequest       = NewApiErrorWithData(400, http.StatusText(400), false)
-	ApiErrServer           = NewApiErrorWithData(500, http.StatusText(500), false)
-	ApiErrAuthFailed       = NewApiError(100001, "login authentication failed")
-	ApiErrUserNotFound     = NewApiError(100002, "user not found")
-	ApiErrAlreadyIsFriend  = NewApiError(100003, "already is friend")
-	ApiErrMembersNotEnough = NewApiError(100004, "when creating a group, you must select at least two members")
-	ApiErrGroupNotFound    = NewApiError(100005, "group not found")
+	ApiErrBadRequest                         = NewApiErrorWithData(400, http.StatusText(400), false)
+	ApiErrServer                             = NewApiErrorWithData(500, http.StatusText(500), false)
+	ApiErrAuthFailed                         = NewApiError(100001, "login authentication failed")
+	ApiErrUserNotFound                       = NewApiError(100002, "user not found")
+	ApiErrAlreadyIsFriend                    = NewApiError(100003, "already is friend")
+	ApiErrMembersNotEnough                   = NewApiError(100004, "when creating a group, you must select at least two members")
+	ApiErrGroupNotFound                      = NewApiError(100005, "group not found")
+	ApiErrUpdateGroupInfoEmpty               = NewApiError(100006, "group info can not be empty")
+	ApiErrNotGroupUser                       = NewApiError(100007, "group info can not be empty")
+	ApiErrOnlyAdminCanChangeGroupInstruction = NewApiError(100008, "only admin can change group instruction")
 )
 
 // 有了这个接口，则ApiError变为error类型
