@@ -51,6 +51,8 @@ func InitRouter(r *gin.Engine) {
 		v1.POST("/group/msg/offline/total", api.PullGroupsTotalOfflineMsg)
 		// 添加群组成员
 		v1.POST("/group/members/add", api.AddGroupMembers)
+		// 删除群成员
+		v1.POST("/group/members/delete", api.DeleteGroupMember)
 		// 获取用户详情
 		v1.POST("/user/info/get", api.GetUserInfo)
 		// 修改群组信息

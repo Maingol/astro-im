@@ -350,6 +350,35 @@ func AddGroupMembers(ctx *gin.Context) {
 	})
 }
 
+// @Summary  移除群组成员
+// @Description
+// @Tags     群组
+// @Param    json  body  reqs.DeleteGroupMembersReq  true  "请求体"
+// @Produce  json
+// @Success  200   {object}  reqs.GeneralRes "成功"
+// @Failure  400   {string}  string          "参数错误"
+// @Failure  500   {string}  string          "服务错误"
+// @Router   /v1/group/members/delete [POST]
+func DeleteGroupMember(ctx *gin.Context) {
+	var req reqs.DeleteGroupMemberReq
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		validate.HandleValidatorError(ctx, err)
+		return
+	}
+
+	err := group_service.DeleteGroupMember(req)
+	if err != nil {
+		ctx.AbortWithError(http.StatusOK, err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, reqs.GeneralRes{
+		Code: http.StatusOK,
+		Msg:  http.StatusText(http.StatusOK),
+		Data: true,
+	})
+}
+
 // @Summary  查询群组成员
 // @Description
 // @Tags     群组

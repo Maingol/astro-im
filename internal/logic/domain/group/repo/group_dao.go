@@ -79,7 +79,7 @@ func (*groupDao) Update(req reqs.UpdateGroupInfoReq) (*entity.Group, error) {
 
 	if strings.TrimSpace(req.GIntroduction) != "" {
 		if gu.MemberType != int32(pb.MemberType_GMT_ADMIN) {
-			return nil, config.ApiErrOnlyAdminCanChangeGroupInstruction
+			return nil, config.ApiErrOnlyAdminOperate
 		}
 		group.Introduction = req.GIntroduction
 	}

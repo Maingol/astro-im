@@ -123,14 +123,16 @@ func (*groupUserRepo) AddGroupMembers(req reqs.AddGroupMembersReq) error {
 	db := config.GlobalConf.MysqlConn
 
 	// 检查群组是否存在
-	var groupPkId int64
-	if err := db.Table("group").Select("id").Where("g_uuid = ?", req.GUuid).Scan(&groupPkId).Error; err != nil {
+	var group entity.Group
+	if err := db.Table("group").Where("g_uuid = ?", req.GUuid).Scan(&group).Error; err != nil {
 		return errors.Wrapf(config.ApiErrServer, "Error checking group existence: %v", err)
 	}
 
-	if groupPkId == 0 {
+	if group.Id == 0 {
 		return errors.Wrapf(config.ApiErrGroupNotFound, "Group with UUID %s not found", req.GUuid)
 	}
+
+	tx := db.Begin()
 
 	now := time.Now().Unix()
 	updateSql := `update group_user set last_ack_seq=(select max(seq) from  message WHERE to_uuid=?)
@@ -138,7 +140,8 @@ func (*groupUserRepo) AddGroupMembers(req reqs.AddGroupMembersReq) error {
 	for _, memberID := range req.Members {
 		// 检查用户是否存在
 		var userPkId int64
-		if err := db.Table("user").Select("id").Where("uuid = ?", memberID).Scan(&userPkId).Error; err != nil {
+		if err := tx.Table("user").Select("id").Where("uuid = ?", memberID).Scan(&userPkId).Error; err != nil {
+			tx.Rollback()
 			return errors.Wrapf(config.ApiErrServer, "Error checking member existence: %v", err)
 		}
 
@@ -148,7 +151,8 @@ func (*groupUserRepo) AddGroupMembers(req reqs.AddGroupMembersReq) error {
 
 		// 检查用户是否已经是群组成员
 		var guPkId int64
-		if err := db.Table("group_user").Select("id").Where("g_uuid = ? AND user_id = ?", req.GUuid, memberID).Scan(&guPkId).Error; err != nil {
+		if err := tx.Table("group_user").Select("id").Where("g_uuid = ? AND user_id = ?", req.GUuid, memberID).Scan(&guPkId).Error; err != nil {
+			tx.Rollback()
 			return errors.Wrapf(config.ApiErrServer, "Error checking member group existence: %v", err)
 		}
 
@@ -164,19 +168,84 @@ func (*groupUserRepo) AddGroupMembers(req reqs.AddGroupMembersReq) error {
 			Updated:    now,
 		}
 
-		if err := db.Create(&groupMember).Error; err != nil {
+		if err := tx.Create(&groupMember).Error; err != nil {
+			tx.Rollback()
 			return errors.Wrapf(config.ApiErrServer, "Error inserting member into group_user table: %v", err)
 		}
 
 		// 禁止新成员查看群内历史消息
-		if err := db.Exec(updateSql, req.GUuid, req.GUuid, memberID).Error; err != nil {
+		if err := tx.Exec(updateSql, req.GUuid, req.GUuid, memberID).Error; err != nil {
+			tx.Rollback()
 			return errors.Wrapf(config.ApiErrServer, "Error update new member's last_ack_seq: %v", err)
 		}
 	}
 
+	group.UserNum += int32(len(req.Members))
+	if err := tx.Save(group).Error; err != nil {
+		tx.Rollback()
+		return errors.Wrapf(config.ApiErrServer, "Error update group UserNum: %v", err)
+	}
+
+	tx.Commit()
+
 	config.GlobalConf.AvatarTaskChan <- req.GUuid
 
 	return nil
+}
+
+func (*groupUserRepo) DeleteGroupMember(req reqs.DeleteGroupMemberReq) (*entity.Group, error) {
+	db := config.GlobalConf.MysqlConn
+
+	var gu entity.GroupUser
+	if err := db.Table("group_user").Where("user_id = ? and g_uuid=?", req.Admin, req.GUuid).Scan(&gu).Error; err != nil {
+		return nil, errors.Wrapf(config.ApiErrServer, "Error checking member group existence: %v", err)
+	}
+
+	if gu.Id == 0 {
+		return nil, errors.Wrap(config.ApiErrAdminNotGroupUser, "")
+	}
+
+	if gu.MemberType != int32(pb.MemberType_GMT_ADMIN) {
+		return nil, errors.Wrap(config.ApiErrOnlyAdminOperate, "")
+	}
+
+	// 检查群组是否存在
+	var group entity.Group
+	if err := db.Table("group").Where("g_uuid = ?", gu.GUuid).Scan(&group).Error; err != nil {
+		return nil, errors.Wrapf(config.ApiErrServer, "Error checking group existence: %v", err)
+	}
+
+	if group.Id == 0 {
+		return nil, errors.Wrap(config.ApiErrGroupNotFound, "")
+	}
+
+	tx := db.Begin()
+	for _, member := range req.Members {
+		var guDelete entity.GroupUser
+		if err := tx.Table("group_user").Where("g_uuid = ? and user_id = ?", gu.GUuid, member).Scan(&guDelete).Error; err != nil {
+			tx.Rollback()
+			return nil, errors.Wrapf(config.ApiErrServer, "Error checking member group existence: %v", err)
+		}
+
+		if guDelete.Id == 0 {
+			return nil, errors.Wrap(config.ApiErrDeleteMemberNotGroupUser, "")
+		}
+
+		if err := tx.Delete(&guDelete).Error; err != nil {
+			tx.Rollback()
+			return nil, errors.Wrapf(config.ApiErrServer, "Error delete member group existence: %v", err)
+		}
+	}
+
+	group.UserNum -= int32(len(req.Members))
+	if err := tx.Save(group).Error; err != nil {
+		tx.Rollback()
+		return nil, errors.Wrapf(config.ApiErrServer, "Error update group UserNum: %v", err)
+	}
+
+	tx.Commit()
+
+	return &group, nil
 }
 
 // Save 将用户添加到群组

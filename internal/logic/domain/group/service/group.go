@@ -47,6 +47,22 @@ func AddGroupMembers(req reqs.AddGroupMembersReq) error {
 	return service.SendGroupNoticeMsg(req.GUuid, &msgRule)
 }
 
+func DeleteGroupMember(req reqs.DeleteGroupMemberReq) error {
+	group, err := repo.GroupUserRepo.DeleteGroupMember(req)
+	if err != nil {
+		return err
+	}
+
+	config.GlobalConf.AvatarTaskChan <- group.GUuid
+
+	msgRule := model.GroupNoticeMsgRule{
+		Text: "{1} removed {2} from the group chat.",
+		Rule: map[string][]string{"{1}": {req.Admin}, "{2}": req.Members},
+	}
+
+	return service.SendGroupNoticeMsg(group.GUuid, &msgRule)
+}
+
 // QueryGroupMember 查询群组成员
 func QueryGroupMember(req reqs.QueryGroupMembersReq) ([]reqs.QueryGroupMembersRes, error) {
 	return repo.GroupUserRepo.QueryMembers(req)
