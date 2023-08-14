@@ -37,7 +37,7 @@ type GroupUser struct {
 	Id         int64  `json:"id"`           // 自增主键
 	GUuid      string `json:"g_uuid"`       // 群组唯一uuid
 	UserId     string `json:"user_id"`      // 用户id
-	MemberType int    `json:"member_type"`  // 群组类型
+	MemberType int32  `json:"member_type"`  // 群组类型
 	Remarks    string `json:"remarks"`      // 备注
 	Extra      string `json:"extra"`        // 附加属性
 	Status     int    `json:"status"`       // 状态
@@ -69,7 +69,7 @@ func CreateGroup(req reqs.CreateGroupReq) *Group {
 	group.Members = append(group.Members, GroupUser{
 		GUuid:      group.GUuid,
 		UserId:     req.OUuid,
-		MemberType: int(pb.MemberType_GMT_ADMIN),
+		MemberType: int32(pb.MemberType_GMT_ADMIN),
 		Created:    now,
 		Updated:    now,
 		UpdateType: UpdateTypeUpdate,
@@ -80,7 +80,7 @@ func CreateGroup(req reqs.CreateGroupReq) *Group {
 		group.Members = append(group.Members, GroupUser{
 			GUuid:      group.GUuid,
 			UserId:     req.Members[i],
-			MemberType: int(pb.MemberType_GMT_MEMBER),
+			MemberType: int32(pb.MemberType_GMT_MEMBER),
 			Created:    now,
 			Updated:    now,
 			UpdateType: UpdateTypeUpdate,

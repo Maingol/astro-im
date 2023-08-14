@@ -15,7 +15,7 @@ func InitRouter(r *gin.Engine) {
 		c.String(200, "pong")
 	})
 
-	url := ginSwagger.URL(fmt.Sprintf("%s%v/swagger/doc.json", config.GlobalConf.ConfToml.Domain.SwagIP, config.GlobalConf.ConfToml.Domain.HttpAddr))
+	url := ginSwagger.URL(fmt.Sprintf("%v/swagger/doc.json", config.GlobalConf.ConfToml.Domain.HttpAddr))
 	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler, url))
 
 	//v1 := r.Group("/v1", middleware.CheckLogin())
@@ -53,5 +53,7 @@ func InitRouter(r *gin.Engine) {
 		v1.POST("/group/members/add", api.AddGroupMembers)
 		// 获取用户详情
 		v1.POST("/user/info/get", api.GetUserInfo)
+		// 修改群组信息
+		v1.POST("/group/info/update", api.UpdateUserInfo)
 	}
 }

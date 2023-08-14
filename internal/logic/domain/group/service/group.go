@@ -8,6 +8,7 @@ import (
 	msg_repo "gitee.com/starlink-world/astro-im/internal/logic/domain/message/repo"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/message/service"
 	"gitee.com/starlink-world/astro-im/internal/logic/reqs"
+	"strings"
 )
 
 // CreateOneGroup 创建群组
@@ -54,6 +55,45 @@ func QueryGroupMember(req reqs.QueryGroupMembersReq) ([]reqs.QueryGroupMembersRe
 // QueryGroupInfo 查询群组信息
 func QueryGroupInfo(req reqs.QueryGroupInfoReq) (*entity.Group, error) {
 	return repo.GroupRepo.Get(req.GUuid)
+}
+
+// UpdateGroupInfo 更新群组信息
+func UpdateGroupInfo(req reqs.UpdateGroupInfoReq) error {
+	group, err := repo.GroupRepo.Update(req)
+	if err != nil {
+		return err
+	}
+
+	if strings.TrimSpace(req.GName) != "" {
+		msgRule := model.GroupNoticeMsgRule{
+			Text: `{1} changed the group name to ` + req.GName,
+			Rule: map[string][]string{"{1}": {req.MUuid}},
+		}
+
+		if err := service.SendGroupNoticeMsg(req.GUuid, &msgRule); err != nil {
+			return err
+		}
+	}
+
+	if strings.TrimSpace(req.GIntroduction) != "" {
+		msgRule := model.GroupNoticeMsgRule{
+			Text: `{1} updated the group announcement`,
+			Rule: map[string][]string{"{1}": {req.MUuid}},
+		}
+
+		if err := service.SendGroupNoticeMsg(req.GUuid, &msgRule); err != nil {
+			return err
+		}
+	}
+
+	if err := service.SendGroupInfoUpdatedNoticeMsg(reqs.SendMessageReq{
+		FromUuid:     req.GUuid,
+		ReceiverUuid: req.GUuid,
+	}, *group); err != nil {
+		return err
+	}
+
+	return nil
 }
 
 func PullGroupsLastOfflineMsg(req reqs.PullGroupsLastOfflineMsgReq) ([]reqs.PullGroupsLastOfflineMsgRes, error) {

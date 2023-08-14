@@ -21,9 +21,10 @@ type Message struct {
 }
 
 type GroupNoticeMsgRule struct {
-	Text            string              `json:"text"`
-	Rule            map[string][]string `json:"rule"`
-	FromServerToOne bool                `json:"from_server_to_one"`
+	Text      string              `json:"text"`
+	Rule      map[string][]string `json:"rule"`
+	WhiteUuid string              `json:"white_uuid"` // 只给谁看
+	BlackUuid string              `json:"black_uuid"` // 谁不可以看
 }
 
 const (

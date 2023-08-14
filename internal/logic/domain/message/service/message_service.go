@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"gitee.com/starlink-world/astro-im/config"
 	"gitee.com/starlink-world/astro-im/internal/connect"
+	"gitee.com/starlink-world/astro-im/internal/logic/domain/group/entity"
 	gu_repo "gitee.com/starlink-world/astro-im/internal/logic/domain/group/repo"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/message/model"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/message/repo"
@@ -221,13 +222,20 @@ func SendGroupNoticeMsg(gUuid string, msgRule *model.GroupNoticeMsgRule) error {
 	return SendMessageToGroup(sendMsgReq, msgRule)
 }
 
-func SendGroupInfoUpdatedNoticeMsg(req reqs.SendMessageReq) error {
+func SendGroupInfoUpdatedNoticeMsg(req reqs.SendMessageReq, group entity.Group) error {
 	var msgType = int32(pb.PushCode_PC_UPDATE_GROUP)
 
-	nowMili := time.Now().UnixMilli()
+	msgByte, err := json.Marshal(group)
+	if err != nil {
+		return errors.Wrapf(config.ApiErrServer, "[提示]json.Marshal err\n[详情]%v\n", err)
+	}
+
+	protoMessageContent := model.ProtoMessageContent{
+		PushContent: string(msgByte),
+	}
 
 	protoMessage := model.ProtoMessage{
-		From: req.FromUuid,
+		Content: protoMessageContent,
 	}
 
 	protoMessageByte, err := json.Marshal(protoMessage)
@@ -247,20 +255,22 @@ func SendGroupInfoUpdatedNoticeMsg(req reqs.SendMessageReq) error {
 	}
 	msg.MessageId = int64(id) % 10000000000000000
 
-	// 群更新消息不在聊天页面展示，seq序号为0
-	selfMessage := model.Message{
-		MessageId: msg.MessageId,
-		FromUuid:  req.FromUuid,
-		ToUuid:    req.ReceiverUuid,
-		RequestId: nowMili,
-		Code:      msgType,
-		Content:   protoMessageByte,
-		SendTime:  time.Unix(0, nowMili*1000000),
-		Status:    int32(pb.MessageStatus_MS_NORMAL),
-	}
-	err = repo.MessageRepo.Save(selfMessage)
+	isGroupVisible, err := gu_repo.GroupRepo.IsGroupVisible(req.FromUuid)
 	if err != nil {
 		return err
+	}
+
+	if !isGroupVisible {
+		oUuid, err := gu_repo.GroupUserRepo.GetGroupOwner(req.FromUuid)
+		if err != nil {
+			return err
+		}
+
+		rConn := connect.GetConn(oUuid)
+		if rConn != nil {
+			rConn.Send(pb.PackageType_PT_MESSAGE, time.Now().UnixMilli(), msg, nil)
+		}
+		return nil
 	}
 
 	// 查询所有群成员的uuid
@@ -273,7 +283,7 @@ func SendGroupInfoUpdatedNoticeMsg(req reqs.SendMessageReq) error {
 	for _, uuid := range mUuids {
 		rConn := connect.GetConn(uuid)
 		if rConn != nil {
-			rConn.Send(pb.PackageType_PT_MESSAGE, nowMili, msg, nil)
+			rConn.Send(pb.PackageType_PT_MESSAGE, time.Now().UnixMilli(), msg, nil)
 		}
 	}
 

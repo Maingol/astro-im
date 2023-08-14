@@ -2,6 +2,7 @@ package task
 
 import (
 	"gitee.com/starlink-world/astro-im/config"
+	"gitee.com/starlink-world/astro-im/internal/logic/domain/group/entity"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/message/service"
 	"gitee.com/starlink-world/astro-im/internal/logic/reqs"
 	"gitee.com/starlink-world/astro-im/pkg/file"
@@ -57,11 +58,19 @@ func RunTaskMakeGroupAvatar() {
 			}
 		}
 
-		if err := service.SendGroupInfoUpdatedNoticeMsg(reqs.SendMessageReq{
-			FromUuid:     gUuid,
-			ReceiverUuid: gUuid,
-		}); err != nil {
-			logger.Error("[RunTaskMakeGroupAvatar] SendGroupInfoUpdatedNoticeMsg err", zap.Error(err))
+		var group entity.Group
+		if err := db.Table("group").Where("g_uuid = ?", gUuid).Scan(&group).Error; err != nil {
+			logger.Error("[RunTaskMakeGroupAvatar] Error query group info:", zap.Error(err))
+			return
+		}
+
+		if group.Id != 0 {
+			if err := service.SendGroupInfoUpdatedNoticeMsg(reqs.SendMessageReq{
+				FromUuid:     gUuid,
+				ReceiverUuid: gUuid,
+			}, group); err != nil {
+				logger.Error("[RunTaskMakeGroupAvatar] SendGroupInfoUpdatedNoticeMsg err", zap.Error(err))
+			}
 		}
 	}
 }

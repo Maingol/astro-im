@@ -113,6 +113,13 @@ type QueryGroupInfoReq struct {
 	GUuid string `json:"g_uuid" binding:"required,uuid"` // 群组唯一uuid
 }
 
+type UpdateGroupInfoReq struct {
+	GUuid         string `json:"g_uuid" binding:"required,uuid"`    // 群组唯一uuid
+	MUuid         string `json:"m_uuid" binding:"required,uuid"`    // 修改者
+	GName         string `json:"g_name" binding:"lte=15"`           // 群名称
+	GIntroduction string `json:"g_introduction" binding:"lte=2000"` // 群简介
+}
+
 type PullGroupsLastOfflineMsgReq struct {
 	UUID string `json:"uuid" binding:"required,uuid"` // 需要拉取离线消息的用户
 }

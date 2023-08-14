@@ -3,8 +3,12 @@ package repo
 import (
 	"gitee.com/starlink-world/astro-im/config"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/group/entity"
+	"gitee.com/starlink-world/astro-im/internal/logic/reqs"
+	"gitee.com/starlink-world/astro-im/pkg/proto/pb"
 	"github.com/pkg/errors"
 	"gorm.io/gorm"
+	"strings"
+	"time"
 )
 
 type groupDao struct{}
@@ -26,6 +30,64 @@ func (*groupDao) Get(gUuid string) (*entity.Group, error) {
 		}
 		sqlStr := db.ToSQL(sqlFunc)
 		return nil, errors.Wrapf(config.ApiErrServer, "[提示]sql语句执行出错 sql内容：{ %s }\n[详情]%v\n", sqlStr, err)
+	}
+
+	return &group, nil
+}
+
+// Update 修改群组信息
+func (*groupDao) Update(req reqs.UpdateGroupInfoReq) (*entity.Group, error) {
+	if strings.TrimSpace(req.GName) == "" && strings.TrimSpace(req.GIntroduction) == "" {
+		return nil, config.ApiErrUpdateGroupInfoEmpty
+	}
+
+	db := config.GlobalConf.MysqlConn
+
+	// 检查群组是否存在
+	var group entity.Group
+	if err := db.Table("group").Where("g_uuid = ?", req.GUuid).Scan(&group).Error; err != nil {
+		return nil, errors.Wrapf(config.ApiErrServer, "Error checking group existence: %v", err)
+	}
+
+	if group.Id == 0 {
+		return nil, errors.Wrapf(config.ApiErrGroupNotFound, "Group with UUID %s not found", req.GUuid)
+	}
+
+	// 检查用户是否存在
+	var userPkId int64
+	if err := db.Table("user").Select("id").Where("uuid = ?", req.MUuid).Scan(&userPkId).Error; err != nil {
+		return nil, errors.Wrapf(config.ApiErrServer, "Error checking member existence: %v", err)
+	}
+
+	if userPkId == 0 {
+		return nil, errors.Wrapf(config.ApiErrUserNotFound, "Member with UUID %s not found", req.MUuid)
+	}
+
+	// 检查用户是否已经是群组成员
+	var gu entity.GroupUser
+	if err := db.Table("group_user").Where("g_uuid = ? AND user_id = ?", req.GUuid, req.MUuid).Scan(&gu).Error; err != nil {
+		return nil, errors.Wrapf(config.ApiErrServer, "Error checking member group existence: %v", err)
+	}
+
+	if gu.Id == 0 {
+		return nil, config.ApiErrNotGroupUser
+	}
+
+	if strings.TrimSpace(req.GName) != "" {
+		group.Name = req.GName
+	}
+
+	if strings.TrimSpace(req.GIntroduction) != "" {
+		if gu.MemberType != int32(pb.MemberType_GMT_ADMIN) {
+			return nil, config.ApiErrOnlyAdminCanChangeGroupInstruction
+		}
+		group.Introduction = req.GIntroduction
+	}
+
+	group.Updated = time.Now().Unix()
+
+	if err := db.Table("group").Save(&group).Error; err != nil {
+		return nil, errors.Wrapf(config.ApiErrServer, "Error saving member group existence: %v", err)
 	}
 
 	return &group, nil

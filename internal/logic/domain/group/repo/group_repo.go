@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"gitee.com/starlink-world/astro-im/config"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/group/entity"
+	"gitee.com/starlink-world/astro-im/internal/logic/reqs"
 	"github.com/pkg/errors"
 	"gorm.io/gorm"
 )
@@ -68,6 +69,11 @@ func (*groupRepo) Save(group *entity.Group) error {
 // Get 获取群组信息
 func (*groupRepo) Get(gUuid string) (*entity.Group, error) {
 	return GroupDao.Get(gUuid)
+}
+
+// Update 更新群组信息
+func (*groupRepo) Update(req reqs.UpdateGroupInfoReq) (*entity.Group, error) {
+	return GroupDao.Update(req)
 }
 
 func (d *groupRepo) IsGroupVisible(gUuid string) (bool, error) {

@@ -159,7 +159,7 @@ func (*groupUserRepo) AddGroupMembers(req reqs.AddGroupMembersReq) error {
 		groupMember := entity.GroupUser{
 			GUuid:      req.GUuid,
 			UserId:     memberID,
-			MemberType: int(pb.MemberType_GMT_MEMBER), // Assuming members are added as regular members
+			MemberType: int32(pb.MemberType_GMT_MEMBER), // Assuming members are added as regular members
 			Created:    now,
 			Updated:    now,
 		}
