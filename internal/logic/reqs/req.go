@@ -95,6 +95,11 @@ type DisbandGroupReq struct {
 	GUuid string `json:"g_uuid" binding:"required,uuid"` // 群组唯一uuid
 }
 
+type LeaveGroupReq struct {
+	LUuid string `json:"l_uuid" binding:"required,uuid"` // 退群者uuid
+	GUuid string `json:"g_uuid" binding:"required,uuid"` // 群组唯一uuid
+}
+
 type AddGroupMembersReq struct {
 	GUuid   string   `json:"g_uuid" binding:"required,uuid"`  // 群组唯一uuid
 	Inviter string   `json:"inviter" binding:"required,uuid"` // 邀请发起者

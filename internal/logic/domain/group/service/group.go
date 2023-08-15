@@ -40,11 +40,36 @@ func DisbandGroup(req reqs.DisbandGroupReq) error {
 		Rule: map[string][]string{"{1}": {req.OUuid}},
 	}
 
+	// 因为执行Disband后群组和成员信息就全部真删了，所以这里要提前发送
 	if err := service.SendGroupNoticeMsg(req.GUuid, &msgRule); err != nil {
 		return err
 	}
 
 	return repo.GroupRepo.Disband(req)
+}
+
+func LeaveGroup(req reqs.LeaveGroupReq) error {
+	/*
+		群主退群，转让群主，不通知。普通成员退群，只通知给群主
+	*/
+	oUuid, err := repo.GroupUserRepo.GetGroupOwner(req.GUuid)
+	if err != nil {
+		return err
+	}
+
+	if err = repo.GroupRepo.Leave(req); err != nil {
+		return err
+	}
+
+	config.GlobalConf.AvatarTaskChan <- req.GUuid
+
+	msgRule := model.GroupNoticeMsgRule{
+		Text:      "{1} leaved the group chat",
+		Rule:      map[string][]string{"{1}": {req.LUuid}},
+		WhiteUuid: oUuid,
+	}
+
+	return service.SendGroupNoticeMsg(req.GUuid, &msgRule)
 }
 
 func AddGroupMembers(req reqs.AddGroupMembersReq) error {

@@ -59,5 +59,7 @@ func InitRouter(r *gin.Engine) {
 		v1.POST("/user/info/get", api.GetUserInfo)
 		// 修改群组信息
 		v1.POST("/group/info/update", api.UpdateUserInfo)
+		// 退出群组
+		v1.POST("/group/user/leave", api.LeaveGroup)
 	}
 }

@@ -170,3 +170,63 @@ func (*groupDao) Disband(req reqs.DisbandGroupReq) error {
 
 	return nil
 }
+
+func (*groupDao) Leave(req reqs.LeaveGroupReq) error {
+	db := config.GlobalConf.MysqlConn
+
+	// 检查群组是否存在
+	var group entity.Group
+	if err := db.Table("group").Where("g_uuid = ?", req.GUuid).Scan(&group).Error; err != nil {
+		return errors.Wrapf(config.ApiErrServer, "Error checking group existence: %v", err)
+	}
+
+	if group.Id == 0 {
+		return errors.Wrapf(config.ApiErrGroupNotFound, "Group with UUID %s not found", req.GUuid)
+	}
+
+	// 检查用户是否存在
+	var userPkId int64
+	if err := db.Table("user").Select("id").Where("uuid = ?", req.LUuid).Scan(&userPkId).Error; err != nil {
+		return errors.Wrapf(config.ApiErrServer, "Error checking member existence: %v", err)
+	}
+
+	if userPkId == 0 {
+		return errors.Wrapf(config.ApiErrUserNotFound, "Member with UUID %s not found", req.LUuid)
+	}
+
+	// 检查用户是否已经是群组成员
+	var gu entity.GroupUser
+	if err := db.Table("group_user").Where("g_uuid = ? AND user_id = ?", req.GUuid, req.LUuid).Scan(&gu).Error; err != nil {
+		return errors.Wrapf(config.ApiErrServer, "Error checking member group existence: %v", err)
+	}
+
+	if gu.Id == 0 {
+		return errors.Wrap(config.ApiErrNotGroupUser, "")
+	}
+
+	tx := db.Begin()
+
+	// 执行退群
+	if err := tx.Delete(&gu).Error; err != nil {
+		tx.Rollback()
+		return errors.Wrapf(config.ApiErrServer, "Error delete group member: %v", err)
+	}
+
+	// 群主转让
+	updateSql := `UPDATE group_user SET member_type = ? WHERE g_uuid = ? AND member_type = ? ORDER BY id ASC LIMIT 1`
+	if gu.MemberType == int32(pb.MemberType_GMT_ADMIN) {
+		if err := tx.Exec(updateSql, pb.MemberType_GMT_ADMIN, gu.GUuid, pb.MemberType_GMT_MEMBER).Error; err != nil {
+			tx.Rollback()
+			return errors.Wrapf(config.ApiErrServer, "Error reset group admin: %v", err)
+		}
+	}
+
+	group.UserNum -= 1
+	if err := tx.Save(&group).Error; err != nil {
+		tx.Rollback()
+		return errors.Wrapf(config.ApiErrServer, "Error update group member num: %v", err)
+	}
+
+	tx.Commit()
+	return nil
+}

@@ -2,7 +2,6 @@ package service
 
 import (
 	"encoding/json"
-	"fmt"
 	"gitee.com/starlink-world/astro-im/config"
 	"gitee.com/starlink-world/astro-im/internal/connect"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/group/entity"
@@ -139,8 +138,6 @@ func SendMessageToGroup(req reqs.SendMessageReq, msgRule *model.GroupNoticeMsgRu
 	if err != nil {
 		return err
 	}
-
-	fmt.Println("~~~~~~~~~~~~~mUuids:", mUuids)
 
 	if msgRule != nil {
 		if msgRule.WhiteUuid != "" {

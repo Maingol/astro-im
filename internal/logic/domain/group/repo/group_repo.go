@@ -80,6 +80,10 @@ func (*groupRepo) Disband(req reqs.DisbandGroupReq) error {
 	return GroupDao.Disband(req)
 }
 
+func (*groupRepo) Leave(req reqs.LeaveGroupReq) error {
+	return GroupDao.Leave(req)
+}
+
 func (d *groupRepo) IsGroupVisible(gUuid string) (bool, error) {
 	db := config.GlobalConf.MysqlConn
 
