@@ -76,6 +76,10 @@ func (*groupRepo) Update(req reqs.UpdateGroupInfoReq) (*entity.Group, error) {
 	return GroupDao.Update(req)
 }
 
+func (*groupRepo) Disband(req reqs.DisbandGroupReq) error {
+	return GroupDao.Disband(req)
+}
+
 func (d *groupRepo) IsGroupVisible(gUuid string) (bool, error) {
 	db := config.GlobalConf.MysqlConn
 

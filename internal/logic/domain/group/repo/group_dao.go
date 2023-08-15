@@ -70,7 +70,7 @@ func (*groupDao) Update(req reqs.UpdateGroupInfoReq) (*entity.Group, error) {
 	}
 
 	if gu.Id == 0 {
-		return nil, config.ApiErrNotGroupUser
+		return nil, errors.Wrap(config.ApiErrNotGroupUser, "")
 	}
 
 	if strings.TrimSpace(req.GName) != "" {
@@ -105,6 +105,68 @@ func (*groupDao) Save(group *entity.Group) error {
 		sqlStr := db.ToSQL(sqlFunc)
 		return errors.Wrapf(config.ApiErrServer, "[提示]sql语句执行出错 sql内容：{ %s }\n[详情]%v\n", sqlStr, err)
 	}
+
+	return nil
+}
+
+func (*groupDao) Disband(req reqs.DisbandGroupReq) error {
+	db := config.GlobalConf.MysqlConn
+
+	// 检查群组是否存在
+	var group entity.Group
+	if err := db.Table("group").Where("g_uuid = ?", req.GUuid).Scan(&group).Error; err != nil {
+		return errors.Wrapf(config.ApiErrServer, "Error checking group existence: %v", err)
+	}
+
+	if group.Id == 0 {
+		return errors.Wrapf(config.ApiErrGroupNotFound, "Group with UUID %s not found", req.GUuid)
+	}
+
+	// 检查用户是否存在
+	var userPkId int64
+	if err := db.Table("user").Select("id").Where("uuid = ?", req.OUuid).Scan(&userPkId).Error; err != nil {
+		return errors.Wrapf(config.ApiErrServer, "Error checking member existence: %v", err)
+	}
+
+	if userPkId == 0 {
+		return errors.Wrapf(config.ApiErrUserNotFound, "Member with UUID %s not found", req.OUuid)
+	}
+
+	// 检查用户是否已经是群组成员
+	var gu entity.GroupUser
+	if err := db.Table("group_user").Where("g_uuid = ? AND user_id = ?", req.GUuid, req.OUuid).Scan(&gu).Error; err != nil {
+		return errors.Wrapf(config.ApiErrServer, "Error checking member group existence: %v", err)
+	}
+
+	if gu.Id == 0 {
+		return errors.Wrap(config.ApiErrNotGroupUser, "")
+	}
+
+	if gu.MemberType != int32(pb.MemberType_GMT_ADMIN) {
+		return errors.Wrap(config.ApiErrOnlyAdminOperate, "")
+	}
+
+	if err := db.Table("group_user").Where("g_uuid = ?", req.GUuid).Scan(&group.Members).Error; err != nil {
+		return errors.Wrapf(config.ApiErrServer, "Error select group members: %v", err)
+	}
+
+	tx := db.Begin()
+	if err := tx.Exec("delete from group_user where g_uuid=?", req.GUuid).Error; err != nil {
+		tx.Rollback()
+		return errors.Wrapf(config.ApiErrServer, "Error delete from group_user: %v", err)
+	}
+
+	if err := tx.Exec("delete from message where to_uuid=?", req.GUuid).Error; err != nil {
+		tx.Rollback()
+		return errors.Wrapf(config.ApiErrServer, "Error delete from message: %v", err)
+	}
+
+	if err := tx.Delete(&group).Error; err != nil {
+		tx.Rollback()
+		return errors.Wrapf(config.ApiErrServer, "Error delete from group: %v", err)
+	}
+
+	tx.Commit()
 
 	return nil
 }

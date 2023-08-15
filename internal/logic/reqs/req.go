@@ -90,6 +90,11 @@ type CreateGroupReq struct {
 	Extra        string   `json:"extra"`                          // 附加字段
 }
 
+type DisbandGroupReq struct {
+	OUuid string `json:"o_uuid" binding:"required,uuid"` // 群组创建者
+	GUuid string `json:"g_uuid" binding:"required,uuid"` // 群组唯一uuid
+}
+
 type AddGroupMembersReq struct {
 	GUuid   string   `json:"g_uuid" binding:"required,uuid"`  // 群组唯一uuid
 	Inviter string   `json:"inviter" binding:"required,uuid"` // 邀请发起者

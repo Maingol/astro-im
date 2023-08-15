@@ -34,6 +34,19 @@ func CreateOneGroup(req reqs.CreateGroupReq) error {
 	return service.SendGroupNoticeMsg(group.GUuid, &msgRule)
 }
 
+func DisbandGroup(req reqs.DisbandGroupReq) error {
+	msgRule := model.GroupNoticeMsgRule{
+		Text: "{1} disbanded the group chat",
+		Rule: map[string][]string{"{1}": {req.OUuid}},
+	}
+
+	if err := service.SendGroupNoticeMsg(req.GUuid, &msgRule); err != nil {
+		return err
+	}
+
+	return repo.GroupRepo.Disband(req)
+}
+
 func AddGroupMembers(req reqs.AddGroupMembersReq) error {
 	if err := repo.GroupUserRepo.AddGroupMembers(req); err != nil {
 		return err
