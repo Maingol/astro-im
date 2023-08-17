@@ -5,10 +5,8 @@ import (
 	"gitee.com/starlink-world/astro-im/config"
 	"gitee.com/starlink-world/astro-im/pkg/util"
 	"go.uber.org/zap"
-	"io"
 	"net/http"
-	"strings"
-	"time"
+	"sync"
 
 	"gitee.com/starlink-world/astro-im/pkg/logger"
 	"github.com/gorilla/websocket"
@@ -59,74 +57,35 @@ func handleWebSocketConnection(w http.ResponseWriter, r *http.Request) {
 	defer conn.Close()
 
 	wc := &WsConn{
-		WS:     conn,
-		Uuid:   uuid,
-		Token:  token,
-		Source: source,
+		WS:           conn,
+		Uuid:         uuid,
+		Source:       source,
+		endWritePump: make(chan struct{}),
 	}
+
+	wc.SetSessionToken(token)
 
 	SetConn(uuid, wc)
 
 	DoConn(wc)
-
-	//for {
-	//	messageType, message, err := conn.ReadMessage()
-	//	if err != nil {
-	//		// Check if client has closed connection
-	//		if websocket.IsCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
-	//			fmt.Println("WebSocket connection closed by client:", err)
-	//		} else {
-	//			fmt.Println("Failed to read message from WebSocket:", err)
-	//		}
-	//		return
-	//	}
-	//
-	//	fmt.Println("Received message:", string(message))
-	//
-	//	err = conn.WriteMessage(messageType, message)
-	//	if err != nil {
-	//		fmt.Println("Failed to write message:", err)
-	//		return
-	//	}
-	//}
 }
 
 // DoConn 处理连接
 func DoConn(wc *WsConn) {
 	defer util.RecoverPanic(logger.Logger)
 
-	for {
-		err := wc.WS.SetReadDeadline(time.Now().Add(12 * time.Minute))
-		if err != nil {
-			HandleReadErr(wc, err)
-			return
-		}
-		_, data, err := wc.WS.ReadMessage()
-		if err != nil {
-			HandleReadErr(wc, err)
-			return
-		}
+	var wg sync.WaitGroup
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		wc.writePump()
+	}()
 
-		wc.HandleMessage(data)
-	}
-}
+	wc.readPump()
+	close(wc.endWritePump)
+	wg.Wait()
 
-// HandleReadErr 读取conn错误
-func HandleReadErr(wc *WsConn, err error) {
-	logger.Debug("ws read error：", zap.String("uuid", wc.Uuid), zap.Error(err))
-	str := err.Error()
-	// 服务器主动关闭连接
-	if strings.HasSuffix(str, "use of closed network connection") {
-		return
-	}
-
-	wc.Close()
-	// 客户端主动关闭连接或者异常程序退出
-	if err == io.EOF {
-		return
-	}
-	// SetReadDeadline 之后，超时返回的错误
-	if strings.HasSuffix(str, "i/o timeout") {
-		return
+	if wc.Uuid != "" {
+		DeleteConn(wc.Uuid)
 	}
 }

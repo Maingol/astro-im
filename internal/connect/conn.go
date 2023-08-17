@@ -6,6 +6,8 @@ import (
 	"gitee.com/starlink-world/astro-im/pkg/logger"
 	"gitee.com/starlink-world/astro-im/pkg/proto/pb"
 	"go.uber.org/zap"
+	"io"
+	"sync/atomic"
 
 	"sync"
 	"time"
@@ -15,33 +17,54 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
+const (
+	SocketMaxMessageSizeKb = 8 * 1024
+	pongWaitTime           = 100 * time.Second
+	pingInterval           = (pongWaitTime * 6) / 10
+	authCheckInterval      = 5 * time.Second
+	writeWaitTime          = 30 * time.Second
+)
+
 type WsConn struct {
-	WSMutex sync.Mutex      // WS写锁
-	WS      *websocket.Conn // websocket连接
-	Uuid    string          // 用户uuid
-	Token   string
-	Source  string
+	WSMutex      sync.Mutex      // WS写锁
+	WS           *websocket.Conn // websocket连接
+	endWritePump chan struct{}
+	Uuid         string // 用户uuid
+	Source       string
+	Token        atomic.Value
+}
+
+func (c *WsConn) GetSessionToken() string {
+	return c.Token.Load().(string)
+}
+
+func (c *WsConn) SetSessionToken(v string) {
+	c.Token.Store(v)
+}
+
+func (c *WsConn) logSocketErr(source string, err error) {
+	// browsers will appear as CloseNoStatusReceived
+	if websocket.IsCloseError(err, websocket.CloseNormalClosure, websocket.CloseNoStatusReceived) {
+		logger.Debug(source+": client side closed socket", zap.String("uuid", c.Uuid))
+	} else {
+		logger.Debug(source+": closing websocket", zap.String("uuid", c.Uuid), zap.Error(err))
+	}
 }
 
 // WriteToWS 消息写入WebSocket
-func (c *WsConn) WriteToWS(bytes []byte) error {
+func (c *WsConn) WriteToWS(msgType int, bytes []byte) error {
 	c.WSMutex.Lock()
 	defer c.WSMutex.Unlock()
 
-	err := c.WS.SetWriteDeadline(time.Now().Add(10 * time.Millisecond))
+	err := c.WS.SetWriteDeadline(time.Now().Add(writeWaitTime))
 	if err != nil {
 		return err
 	}
-	return c.WS.WriteMessage(websocket.BinaryMessage, bytes)
+	return c.WS.WriteMessage(msgType, bytes)
 }
 
 // Close 关闭
 func (c *WsConn) Close() error {
-	// 取消设备和连接的对应关系
-	if c.Uuid != "" {
-		DeleteConn(c.Uuid)
-	}
-
 	return c.WS.Close()
 }
 
@@ -76,6 +99,7 @@ func (c *WsConn) HandleMessage(bytes []byte) {
 
 	switch input.Type {
 	case pb.PackageType_PT_MESSAGE:
+		// 暂时没用
 		c.MessageACK(input)
 	default:
 		logger.Error("handler switch other")
@@ -109,7 +133,7 @@ func (c *WsConn) Send(pt pb.PackageType, requestId int64, message proto.Message,
 		return
 	}
 
-	err = c.WriteToWS(outputBytes)
+	err = c.WriteToWS(websocket.BinaryMessage, outputBytes)
 	if err != nil {
 		logger.Error("[(c *WsConn) Send] c.WriteToWS err", zap.Error(err))
 		c.Close()
@@ -216,3 +240,72 @@ func (c *WsConn) MessageACK(input *pb.Input) {
 //		logger.Logger.Error("SubscribedRoom error", zap.Error(err))
 //	}
 //}
+
+func (c *WsConn) readPump() {
+	defer c.Close()
+
+	c.WS.SetReadLimit(SocketMaxMessageSizeKb)
+	c.WS.SetReadDeadline(time.Now().Add(pongWaitTime)) //超出这个时间如果还没读到消息，wc.WS.NextReader()那边就会返回错误
+	c.WS.SetPongHandler(func(string) error {
+		if err := c.WS.SetReadDeadline(time.Now().Add(pongWaitTime)); err != nil {
+			return err
+		}
+
+		isPass, err := Auth(c.Uuid, c.GetSessionToken(), c.Source)
+		if err != nil {
+			logger.Error("[readPump] Auth err", zap.String("uuid", c.Uuid), zap.Error(err))
+		}
+
+		if !isPass {
+			c.SetSessionToken("")
+		}
+		return nil
+	})
+
+	for {
+		_, rd, err := c.WS.NextReader()
+		if err != nil {
+			c.logSocketErr("websocket.NextReader", err)
+			return
+		}
+
+		data, err := io.ReadAll(rd)
+		if err != nil {
+			logger.Error("io.ReadAll", zap.Error(err))
+			return
+		}
+
+		c.HandleMessage(data)
+	}
+}
+
+func (c *WsConn) writePump() {
+	ticker := time.NewTicker(pingInterval)
+	authTicker := time.NewTicker(authCheckInterval)
+
+	defer func() {
+		ticker.Stop()
+		authTicker.Stop()
+		c.WS.Close()
+	}()
+
+	for {
+		select {
+		case <-ticker.C:
+			if err := c.WriteToWS(websocket.PingMessage, []byte{}); err != nil {
+				c.logSocketErr("websocket.ticker", err)
+				return
+			}
+
+		case <-c.endWritePump:
+			return
+
+		case <-authTicker.C:
+			if c.GetSessionToken() == "" {
+				logger.Debug("websocket.authTicker: did not authenticate", zap.Any("ip_address", c.WS.RemoteAddr()), zap.String("uuid", c.Uuid))
+				return
+			}
+			authTicker.Stop()
+		}
+	}
+}

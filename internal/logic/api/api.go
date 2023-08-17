@@ -411,7 +411,7 @@ func AddGroupMembers(ctx *gin.Context) {
 // @Summary  移除群组成员
 // @Description
 // @Tags     群组
-// @Param    json  body  reqs.DeleteGroupMembersReq  true  "请求体"
+// @Param    json  body  reqs.DeleteGroupMemberReq  true  "请求体"
 // @Produce  json
 // @Success  200   {object}  reqs.GeneralRes "成功"
 // @Failure  400   {string}  string          "参数错误"
@@ -614,7 +614,7 @@ func AckGroupMsg(ctx *gin.Context) {
 // @Summary  获取用户信息
 // @Description
 // @Tags     好友
-// @Param    json  body  reqs.AckGroupMsgReq  true  "请求体"
+// @Param    json  body  reqs.GetUserInfoReq  true  "请求体"
 // @Produce  json
 // @Success  200   {object}  reqs.GeneralRes "成功"
 // @Failure  400   {string}  string          "参数错误"

@@ -1,7 +1,6 @@
 package connect
 
 import (
-	//"gim/pkg/protocol/pb"
 	"sync"
 )
 
