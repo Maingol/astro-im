@@ -14,16 +14,16 @@ import (
 	"net/http"
 )
 
-// @Summary  发送消息
+// @Summary 发送消息
 // @Description
-// @Tags     消息
+// @Tags    消息
 // todo 鉴权字段
-// @Param    json  body  reqs.SendMessageReq  true  "请求体"
-// @Produce  json
-// @Success  200   {object}  reqs.GeneralRes "成功"
-// @Failure  400   {string}  string          "参数错误"
-// @Failure  500   {string}  string          "服务错误"
-// @Router   /v1/chat/send/one [POST]
+// @Param   json body reqs.SendMessageReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/chat/send/one [POST]
 func SendMessageToFriend(ctx *gin.Context) {
 	var req reqs.SendMessageReq
 	if err := ctx.ShouldBindJSON(&req); err != nil {
@@ -93,15 +93,15 @@ func SendMessageToFriend(ctx *gin.Context) {
 	})
 }
 
-// @Summary  获取消息列表
+// @Summary 获取消息列表
 // @Description
-// @Tags     消息
-// @Param    json  body  reqs.GetMsgListReq  true  "请求体"
-// @Produce  json
-// @Success  200   {object}  reqs.GeneralRes "成功"
-// @Failure  400   {string}  string          "参数错误"
-// @Failure  500   {string}  string          "服务错误"
-// @Router   /v1/chat/msg/list [POST]
+// @Tags    消息
+// @Param   json body reqs.GetMsgListReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/chat/msg/list [POST]
 func GetMsgList(ctx *gin.Context) {
 	var req reqs.GetMsgListReq
 	if err := ctx.ShouldBindJSON(&req); err != nil {
@@ -118,15 +118,15 @@ func GetMsgList(ctx *gin.Context) {
 	ctx.Data(http.StatusOK, "application/x-protobuf", data)
 }
 
-// @Summary  获取离线消息（不支持漫游）
+// @Summary 获取离线消息（不支持漫游）
 // @Description
-// @Tags     消息
-// @Param    json  body  reqs.GetOfflineMsgListReq  true  "请求体"
-// @Produce  json
-// @Success  200   {object}  reqs.GeneralRes "成功"
-// @Failure  400   {string}  string          "参数错误"
-// @Failure  500   {string}  string          "服务错误"
-// @Router   /v1/chat/msg/offline [POST]
+// @Tags    消息
+// @Param   json body reqs.GetOfflineMsgListReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/chat/msg/offline [POST]
 func GetOfflineMsgList(ctx *gin.Context) {
 	var req reqs.GetOfflineMsgListReq
 	if err := ctx.ShouldBindJSON(&req); err != nil {
@@ -147,15 +147,15 @@ func GetOfflineMsgList(ctx *gin.Context) {
 	})
 }
 
-// @Summary  搜索好友
+// @Summary 搜索好友
 // @Description
-// @Tags     好友
-// @Param    json  body  reqs.SearchFriendReq  true  "请求体"
-// @Produce  json
-// @Success  200   {object}  reqs.GeneralRes "成功"
-// @Failure  400   {string}  string          "参数错误"
-// @Failure  500   {string}  string          "服务错误"
-// @Router   /v1/friend/search [POST]
+// @Tags    好友
+// @Param   json body reqs.SearchFriendReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/friend/search [POST]
 func SearchFriend(ctx *gin.Context) {
 	var req reqs.SearchFriendReq
 	if err := ctx.ShouldBindJSON(&req); err != nil {
@@ -176,15 +176,15 @@ func SearchFriend(ctx *gin.Context) {
 	})
 }
 
-// @Summary  添加好友
+// @Summary 添加好友
 // @Description
-// @Tags     好友
-// @Param    json  body  reqs.AddFriendReq  true  "请求体"
-// @Produce  json
-// @Success  200   {object}  reqs.GeneralRes "成功"
-// @Failure  400   {string}  string          "参数错误"
-// @Failure  500   {string}  string          "服务错误"
-// @Router   /v1/friend/add [POST]
+// @Tags    好友
+// @Param   json body reqs.AddFriendReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/friend/add [POST]
 func AddFriend(ctx *gin.Context) {
 	var req reqs.AddFriendReq
 	if err := ctx.ShouldBindJSON(&req); err != nil {
@@ -205,15 +205,44 @@ func AddFriend(ctx *gin.Context) {
 	})
 }
 
-// @Summary  同意好友申请
+// @Summary 删除好友
 // @Description
-// @Tags     好友
-// @Param    json  body  reqs.AcceptFriendApplyReq  true  "请求体"
-// @Produce  json
-// @Success  200   {object}  reqs.GeneralRes "成功"
-// @Failure  400   {string}  string          "参数错误"
-// @Failure  500   {string}  string          "服务错误"
-// @Router   /v1/friend/accept [POST]
+// @Tags    好友
+// @Param   json body reqs.DeleteFriendReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/friend/Delete [POST]
+func DeleteFriend(ctx *gin.Context) {
+	var req reqs.DeleteFriendReq
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		validate.HandleValidatorError(ctx, err)
+		return
+	}
+
+	err := friend.DeleteFriend(req)
+	if err != nil {
+		ctx.AbortWithError(http.StatusOK, err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, reqs.GeneralRes{
+		Code: http.StatusOK,
+		Msg:  http.StatusText(http.StatusOK),
+		Data: true,
+	})
+}
+
+// @Summary 同意好友申请
+// @Description
+// @Tags    好友
+// @Param   json body reqs.AcceptFriendApplyReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/friend/accept [POST]
 func AcceptFriendApply(ctx *gin.Context) {
 	var req reqs.AcceptFriendApplyReq
 	if err := ctx.ShouldBindJSON(&req); err != nil {
@@ -234,15 +263,15 @@ func AcceptFriendApply(ctx *gin.Context) {
 	})
 }
 
-// @Summary  获取好友列表
+// @Summary 获取好友列表
 // @Description
-// @Tags     好友
-// @Param    json  body  reqs.GetFriendListReq  true  "请求体"
-// @Produce  json
-// @Success  200   {object}  reqs.GeneralRes "成功"
-// @Failure  400   {string}  string          "参数错误"
-// @Failure  500   {string}  string          "服务错误"
-// @Router   /v1/friend/list [POST]
+// @Tags    好友
+// @Param   json body reqs.GetFriendListReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/friend/list [POST]
 func GetFriendList(ctx *gin.Context) {
 	var req reqs.GetFriendListReq
 	if err := ctx.ShouldBindJSON(&req); err != nil {
@@ -263,15 +292,15 @@ func GetFriendList(ctx *gin.Context) {
 	})
 }
 
-// @Summary  获取好友申请列表
+// @Summary 获取好友申请列表
 // @Description
-// @Tags     好友
-// @Param    json  body  reqs.GetFriendApplyListReq  true  "请求体"
-// @Produce  json
-// @Success  200   {object}  reqs.GeneralRes "成功"
-// @Failure  400   {string}  string          "参数错误"
-// @Failure  500   {string}  string          "服务错误"
-// @Router   /v1/friend/apply/list [POST]
+// @Tags    好友
+// @Param   json body reqs.GetFriendApplyListReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/friend/apply/list [POST]
 func GetFriendApplyList(ctx *gin.Context) {
 	var req reqs.GetFriendApplyListReq
 	if err := ctx.ShouldBindJSON(&req); err != nil {
@@ -292,15 +321,15 @@ func GetFriendApplyList(ctx *gin.Context) {
 	})
 }
 
-// @Summary  创建群组
+// @Summary 创建群组
 // @Description
-// @Tags     群组
-// @Param    json  body  reqs.CreateGroupReq  true  "请求体"
-// @Produce  json
-// @Success  200   {object}  reqs.GeneralRes "成功"
-// @Failure  400   {string}  string          "参数错误"
-// @Failure  500   {string}  string          "服务错误"
-// @Router   /v1/group/create [POST]
+// @Tags    群组
+// @Param   json body reqs.CreateGroupReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/group/create [POST]
 func CreateGroup(ctx *gin.Context) {
 	var req reqs.CreateGroupReq
 	if err := ctx.ShouldBindJSON(&req); err != nil {
@@ -321,15 +350,15 @@ func CreateGroup(ctx *gin.Context) {
 	})
 }
 
-// @Summary  解散群组
+// @Summary 解散群组
 // @Description
-// @Tags     群组
-// @Param    json  body  reqs.DisbandGroupReq  true  "请求体"
-// @Produce  json
-// @Success  200   {object}  reqs.GeneralRes "成功"
-// @Failure  400   {string}  string          "参数错误"
-// @Failure  500   {string}  string          "服务错误"
-// @Router   /v1/group/disband [POST]
+// @Tags    群组
+// @Param   json body reqs.DisbandGroupReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/group/disband [POST]
 func DisbandGroup(ctx *gin.Context) {
 	var req reqs.DisbandGroupReq
 	if err := ctx.ShouldBindJSON(&req); err != nil {
@@ -350,15 +379,15 @@ func DisbandGroup(ctx *gin.Context) {
 	})
 }
 
-// @Summary  退出群组
+// @Summary 退出群组
 // @Description
-// @Tags     群组
-// @Param    json  body  reqs.DisbandGroupReq  true  "请求体"
-// @Produce  json
-// @Success  200   {object}  reqs.GeneralRes "成功"
-// @Failure  400   {string}  string          "参数错误"
-// @Failure  500   {string}  string          "服务错误"
-// @Router   /v1/group/user/leave [POST]
+// @Tags    群组
+// @Param   json body reqs.DisbandGroupReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/group/user/leave [POST]
 func LeaveGroup(ctx *gin.Context) {
 	var req reqs.LeaveGroupReq
 	if err := ctx.ShouldBindJSON(&req); err != nil {
@@ -379,15 +408,15 @@ func LeaveGroup(ctx *gin.Context) {
 	})
 }
 
-// @Summary  添加群组成员
+// @Summary 添加群组成员
 // @Description
-// @Tags     群组
-// @Param    json  body  reqs.AddGroupMembersReq  true  "请求体"
-// @Produce  json
-// @Success  200   {object}  reqs.GeneralRes "成功"
-// @Failure  400   {string}  string          "参数错误"
-// @Failure  500   {string}  string          "服务错误"
-// @Router   /v1/group/members/add [POST]
+// @Tags    群组
+// @Param   json body reqs.AddGroupMembersReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/group/members/add [POST]
 func AddGroupMembers(ctx *gin.Context) {
 	var req reqs.AddGroupMembersReq
 	if err := ctx.ShouldBindJSON(&req); err != nil {
@@ -408,15 +437,15 @@ func AddGroupMembers(ctx *gin.Context) {
 	})
 }
 
-// @Summary  移除群组成员
+// @Summary 移除群组成员
 // @Description
-// @Tags     群组
-// @Param    json  body  reqs.DeleteGroupMemberReq  true  "请求体"
-// @Produce  json
-// @Success  200   {object}  reqs.GeneralRes "成功"
-// @Failure  400   {string}  string          "参数错误"
-// @Failure  500   {string}  string          "服务错误"
-// @Router   /v1/group/members/delete [POST]
+// @Tags    群组
+// @Param   json body reqs.DeleteGroupMemberReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/group/members/delete [POST]
 func DeleteGroupMember(ctx *gin.Context) {
 	var req reqs.DeleteGroupMemberReq
 	if err := ctx.ShouldBindJSON(&req); err != nil {
@@ -437,15 +466,15 @@ func DeleteGroupMember(ctx *gin.Context) {
 	})
 }
 
-// @Summary  查询群组成员
+// @Summary 查询群组成员
 // @Description
-// @Tags     群组
-// @Param    json  body  reqs.QueryGroupMembersReq  true  "请求体"
-// @Produce  json
-// @Success  200   {object}  reqs.GeneralRes "成功"
-// @Failure  400   {string}  string          "参数错误"
-// @Failure  500   {string}  string          "服务错误"
-// @Router   /v1/group/members/query [POST]
+// @Tags    群组
+// @Param   json body reqs.QueryGroupMembersReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/group/members/query [POST]
 func QueryGroupMembers(ctx *gin.Context) {
 	var req reqs.QueryGroupMembersReq
 	if err := ctx.ShouldBindJSON(&req); err != nil {
@@ -466,15 +495,15 @@ func QueryGroupMembers(ctx *gin.Context) {
 	})
 }
 
-// @Summary  查询群组信息
+// @Summary 查询群组信息
 // @Description
-// @Tags     群组
-// @Param    json  body  reqs.QueryGroupInfoReq  true  "请求体"
-// @Produce  json
-// @Success  200   {object}  reqs.GeneralRes "成功"
-// @Failure  400   {string}  string          "参数错误"
-// @Failure  500   {string}  string          "服务错误"
-// @Router   /v1/group/info/query [POST]
+// @Tags    群组
+// @Param   json body reqs.QueryGroupInfoReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/group/info/query [POST]
 func QueryGroupInfo(ctx *gin.Context) {
 	var req reqs.QueryGroupInfoReq
 	if err := ctx.ShouldBindJSON(&req); err != nil {
@@ -495,15 +524,15 @@ func QueryGroupInfo(ctx *gin.Context) {
 	})
 }
 
-// @Summary  修改群组信息
+// @Summary 修改群组信息
 // @Description
-// @Tags     群组
-// @Param    json  body  reqs.UpdateGroupInfoReq  true  "请求体"
-// @Produce  json
-// @Success  200   {object}  reqs.GeneralRes "成功"
-// @Failure  400   {string}  string          "参数错误"
-// @Failure  500   {string}  string          "服务错误"
-// @Router   /v1/group/info/update [POST]
+// @Tags    群组
+// @Param   json body reqs.UpdateGroupInfoReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/group/info/update [POST]
 func UpdateUserInfo(ctx *gin.Context) {
 	var req reqs.UpdateGroupInfoReq
 	if err := ctx.ShouldBindJSON(&req); err != nil {
@@ -524,15 +553,15 @@ func UpdateUserInfo(ctx *gin.Context) {
 	})
 }
 
-// @Summary  拉取各个群的最后一条离线消息
+// @Summary 拉取各个群的最后一条离线消息
 // @Description
-// @Tags     群组
-// @Param    json  body  reqs.PullGroupsLastOfflineMsgReq  true  "请求体"
-// @Produce  json
-// @Success  200   {object}  reqs.GeneralRes "成功"
-// @Failure  400   {string}  string          "参数错误"
-// @Failure  500   {string}  string          "服务错误"
-// @Router   /v1/group/msg/offline/last [POST]
+// @Tags    群组
+// @Param   json body reqs.PullGroupsLastOfflineMsgReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/group/msg/offline/last [POST]
 func PullGroupsLastOfflineMsg(ctx *gin.Context) {
 	var req reqs.PullGroupsLastOfflineMsgReq
 	if err := ctx.ShouldBindJSON(&req); err != nil {
@@ -553,15 +582,15 @@ func PullGroupsLastOfflineMsg(ctx *gin.Context) {
 	})
 }
 
-// @Summary  拉取单个群的所有离线消息
+// @Summary 拉取单个群的所有离线消息
 // @Description
-// @Tags     群组
-// @Param    json  body  reqs.PullGroupsTotalOfflineMsgReq  true  "请求体"
-// @Produce  json
-// @Success  200   {object}  reqs.GeneralRes "成功"
-// @Failure  400   {string}  string          "参数错误"
-// @Failure  500   {string}  string          "服务错误"
-// @Router   /v1/group/msg/offline/total [POST]
+// @Tags    群组
+// @Param   json body reqs.PullGroupsTotalOfflineMsgReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/group/msg/offline/total [POST]
 func PullGroupsTotalOfflineMsg(ctx *gin.Context) {
 	var req reqs.PullGroupsTotalOfflineMsgReq
 	if err := ctx.ShouldBindJSON(&req); err != nil {
@@ -582,15 +611,15 @@ func PullGroupsTotalOfflineMsg(ctx *gin.Context) {
 	})
 }
 
-// @Summary  群消息确认
+// @Summary 群消息确认
 // @Description
-// @Tags     群组
-// @Param    json  body  reqs.AckGroupMsgReq  true  "请求体"
-// @Produce  json
-// @Success  200   {object}  reqs.GeneralRes "成功"
-// @Failure  400   {string}  string          "参数错误"
-// @Failure  500   {string}  string          "服务错误"
-// @Router   /v1/group/msg/ack [POST]
+// @Tags    群组
+// @Param   json body reqs.AckGroupMsgReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/group/msg/ack [POST]
 func AckGroupMsg(ctx *gin.Context) {
 	var req reqs.AckGroupMsgReq
 	if err := ctx.ShouldBindJSON(&req); err != nil {
@@ -611,15 +640,15 @@ func AckGroupMsg(ctx *gin.Context) {
 	})
 }
 
-// @Summary  获取用户信息
+// @Summary 获取用户信息
 // @Description
-// @Tags     好友
-// @Param    json  body  reqs.GetUserInfoReq  true  "请求体"
-// @Produce  json
-// @Success  200   {object}  reqs.GeneralRes "成功"
-// @Failure  400   {string}  string          "参数错误"
-// @Failure  500   {string}  string          "服务错误"
-// @Router   /v1/user/info/get [POST]
+// @Tags    好友
+// @Param   json body reqs.GetUserInfoReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/user/info/get [POST]
 func GetUserInfo(ctx *gin.Context) {
 	var req reqs.GetUserInfoReq
 	if err := ctx.ShouldBindJSON(&req); err != nil {

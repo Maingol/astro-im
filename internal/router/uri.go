@@ -31,6 +31,8 @@ func InitRouter(r *gin.Engine) {
 		v1.POST("/friend/search", api.SearchFriend)
 		// 添加好友
 		v1.POST("/friend/add", api.AddFriend)
+		// 删除好友
+		v1.POST("/friend/delete", api.DeleteFriend)
 		// 同意好友申请
 		v1.POST("/friend/accept", api.AcceptFriendApply)
 		// 获取好友列表

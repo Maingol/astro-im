@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"gitee.com/starlink-world/astro-im/config"
 	"gitee.com/starlink-world/astro-im/internal/connect"
+	"gitee.com/starlink-world/astro-im/internal/logic/domain/friend"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/group/entity"
 	gu_repo "gitee.com/starlink-world/astro-im/internal/logic/domain/group/repo"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/message/model"
@@ -41,10 +42,19 @@ func GetMsgType(content string) (int32, error) {
 
 // SendMessageToSingleFriend 将消息发送给用户
 func SendMessageToSingleFriend(req reqs.SendMessageReq) error {
-	var (
-		seq int64 = 0
-		err error
-	)
+	isFriend, err := friend.Repo.IsFriend(req.FromUuid, req.ReceiverUuid)
+	if err != nil {
+		return err
+	}
+
+	noSendToFriend := false
+	if !isFriend {
+		if req.Content, err = GenerateSingleNoticeMsg(req.ReceiverUuid, req.FromUuid, "the other party is no longer your friend"); err != nil {
+			return err
+		}
+		noSendToFriend = true
+		req.FromUuid, req.ReceiverUuid = req.ReceiverUuid, req.FromUuid
+	}
 
 	nowMili := time.Now().UnixMilli()
 
@@ -55,6 +65,7 @@ func SendMessageToSingleFriend(req reqs.SendMessageReq) error {
 		Status:   pb.MessageStatus_MS_NORMAL,
 	}
 
+	var seq int64 = 0
 	// 可以认为，序列号是后端给的，自增
 	seq, err = SeqService.GetUserNext(req.ReceiverUuid)
 	if err != nil {
@@ -71,11 +82,9 @@ func SendMessageToSingleFriend(req reqs.SendMessageReq) error {
 
 	// 获取发送者对应的ws连接
 	sConn := connect.GetConn(req.FromUuid)
-	if sConn == nil {
-		// 消息发送者不在线，直接返回
-		return nil
+	if sConn != nil && !noSendToFriend {
+		sConn.Send(pb.PackageType_PT_MESSAGE, nowMili, msg, nil)
 	}
-	sConn.Send(pb.PackageType_PT_MESSAGE, nowMili, msg, nil)
 
 	// 获取接收者对应的ws连接
 	rConn := connect.GetConn(req.ReceiverUuid)
@@ -172,6 +181,33 @@ func SendMessageToGroup(req reqs.SendMessageReq, msgRule *model.GroupNoticeMsgRu
 		}
 	}
 	return nil
+}
+
+// GenerateSingleNoticeMsg 生成 单聊消息页面 的通知
+func GenerateSingleNoticeMsg(from, target, msg string) (string, error) {
+
+	protoMessageContent := model.ProtoMessageContent{
+		Type:              model.ContentTypeTipNotification,
+		Content:           "the other party is no longer your friend",
+		SearchableContent: "the other party is no longer your friend",
+	}
+
+	now := time.Now().UnixMilli()
+	protoMessage := model.ProtoMessage{
+		ConversationType: model.ConversationTypeSingle,
+		From:             from,
+		MessageID:        now,
+		Target:           target,
+		Timestamp:        now,
+		Content:          protoMessageContent,
+	}
+
+	protoMessageByte, err := json.Marshal(protoMessage)
+	if err != nil {
+		return "", errors.Wrapf(config.ApiErrServer, "[提示]CreateOneGroup json.Marshal err\n[详情]%v\n", err)
+	}
+
+	return string(protoMessageByte), nil
 }
 
 func SendGroupNoticeMsg(gUuid string, msgRule *model.GroupNoticeMsgRule) error {

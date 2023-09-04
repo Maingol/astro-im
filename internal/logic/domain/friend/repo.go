@@ -45,6 +45,16 @@ func (*repo) Save(friend *Friend) error {
 	return nil
 }
 
+func (*repo) Delete(req reqs.DeleteFriendReq) error {
+	db := config.GlobalConf.MysqlConn
+
+	if err := db.Exec("delete from friend where ((user_id = ? AND friend_id = ?) or (user_id = ? AND friend_id = ?))", req.Uuid, req.Friend, req.Friend, req.Uuid).Error; err != nil {
+		return errors.Wrapf(config.ApiErrServer, "Error delete friend: %v", err)
+	}
+
+	return nil
+}
+
 // GetFriends 获取好友列表
 func (*repo) GetFriends(uuid string) ([]*reqs.GetFriendListResOne, error) {
 	db := config.GlobalConf.MysqlConn
@@ -100,4 +110,15 @@ func (*repo) GetFriendsApply(uuid string) ([]*reqs.GetFriendApplyListResOne, err
 	})
 
 	return friends, nil
+}
+
+// IsFriend 判断好友关系
+func (*repo) IsFriend(u1, u2 string) (bool, error) {
+	db := config.GlobalConf.MysqlConn
+	var friendRecord Friend
+	if err := db.Table("friend").Where("status=2 and ((user_id = ? AND friend_id = ?) or (user_id = ? AND friend_id = ?))", u1, u2, u2, u1).Scan(&friendRecord).Error; err != nil {
+		return false, errors.Wrapf(config.ApiErrServer, "Error query isfriend: %v", err)
+	}
+
+	return friendRecord.Id != 0, nil
 }

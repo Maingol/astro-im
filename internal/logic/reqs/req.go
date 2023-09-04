@@ -33,6 +33,11 @@ type AddFriendReq struct {
 	Reason     string `json:"reason" binding:"lte=200"`            // 申请理由
 }
 
+type DeleteFriendReq struct {
+	Uuid   string `json:"uuid" binding:"required,uuid"`   // 准备删除好友的用户
+	Friend string `json:"friend" binding:"required,uuid"` // 被删除的好友
+}
+
 type AcceptFriendApplyReq struct {
 	SenderUUID string `json:"sender_uuid" binding:"required,uuid"` // 好友请求发送者的uuid
 	TargetUUID string `json:"target_uuid" binding:"required,uuid"` // 好友请求接收者的uuid

@@ -82,6 +82,11 @@ func AddFriend(req reqs.AddFriendReq) error {
 	return nil
 }
 
+// DeleteFriend 删除好友
+func DeleteFriend(req reqs.DeleteFriendReq) error {
+	return Repo.Delete(req)
+}
+
 // AgreeAddFriend 同意添加好友
 func AgreeAddFriend(req reqs.AcceptFriendApplyReq) error {
 	// 获取申请者的好友信息
