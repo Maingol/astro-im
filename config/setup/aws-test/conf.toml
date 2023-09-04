@@ -1,0 +1,36 @@
+[domain]
+    mode = "debug"
+    http_addr = ":9394"
+    ws_addr = ":9395"
+    timezone = "PRC"
+    https_mode = true
+    https_pem = "./example.com+5.pem"
+    https_key = "./example.com+5-key.pem"
+    swag_ip = "https://54.89.254.247"
+
+[mysql]
+    [mysql.user]
+        host = "172.31.94.54"
+        db = "user"
+        user = "dev"
+        pwd = "_cK48htfpFstd10L4"
+        port = "3306"
+        charset = "utf8mb4"
+        max_open_cons = 30
+        max_idle_cons = 10
+
+[redis]
+    [redis.user]
+        host = "172.31.94.54"
+        port = "6379"
+        password = ""
+        default_db = 0
+
+        dial_timeout_second = 2
+        read_timeout_second = 3
+        write_timeout_second = 3
+        pool_timeout_second = 4
+
+        pool_size = 16
+        min_idle_conn = 8
+        max_retries = 2
