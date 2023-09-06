@@ -234,6 +234,93 @@ func DeleteFriend(ctx *gin.Context) {
 	})
 }
 
+// @Summary 拉黑好友
+// @Description
+// @Tags    好友
+// @Param   json body reqs.BlockFriendReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/friend/Block [POST]
+func BlockFriend(ctx *gin.Context) {
+	var req reqs.BlockFriendReq
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		validate.HandleValidatorError(ctx, err)
+		return
+	}
+
+	err := friend.BlockFriend(req)
+	if err != nil {
+		ctx.AbortWithError(http.StatusOK, err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, reqs.GeneralRes{
+		Code: http.StatusOK,
+		Msg:  http.StatusText(http.StatusOK),
+		Data: true,
+	})
+}
+
+// @Summary 用户查询黑名单列表
+// @Description
+// @Tags    好友
+// @Param   json body reqs.GetBlackListReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/friend/blacklist [POST]
+func GetBlackList(ctx *gin.Context) {
+	var req reqs.GetBlackListReq
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		validate.HandleValidatorError(ctx, err)
+		return
+	}
+
+	data, err := friend.GetBlackList(req)
+	if err != nil {
+		ctx.AbortWithError(http.StatusOK, err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, reqs.GeneralRes{
+		Code: http.StatusOK,
+		Msg:  http.StatusText(http.StatusOK),
+		Data: data,
+	})
+}
+
+// @Summary 移出黑名单
+// @Description
+// @Tags    好友
+// @Param   json body reqs.BlackListRemoveReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/friend/blacklist/remove [POST]
+func BlackListRemove(ctx *gin.Context) {
+	var req reqs.BlackListRemoveReq
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		validate.HandleValidatorError(ctx, err)
+		return
+	}
+
+	err := friend.BlackListRemove(req)
+	if err != nil {
+		ctx.AbortWithError(http.StatusOK, err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, reqs.GeneralRes{
+		Code: http.StatusOK,
+		Msg:  http.StatusText(http.StatusOK),
+		Data: true,
+	})
+}
+
 // @Summary 同意好友申请
 // @Description
 // @Tags    好友

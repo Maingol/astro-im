@@ -2,9 +2,11 @@ package friend
 
 import (
 	"gitee.com/starlink-world/astro-im/config"
+	"gitee.com/starlink-world/astro-im/internal/logic/domain/user"
 	"gitee.com/starlink-world/astro-im/internal/logic/reqs"
 	"github.com/pkg/errors"
 	"sort"
+	"time"
 
 	"gorm.io/gorm"
 )
@@ -50,6 +52,70 @@ func (*repo) Delete(req reqs.DeleteFriendReq) error {
 
 	if err := db.Exec("delete from friend where ((user_id = ? AND friend_id = ?) or (user_id = ? AND friend_id = ?))", req.Uuid, req.Friend, req.Friend, req.Uuid).Error; err != nil {
 		return errors.Wrapf(config.ApiErrServer, "Error delete friend: %v", err)
+	}
+
+	return nil
+}
+
+func (*repo) Block(req reqs.BlockFriendReq) error {
+	db := config.GlobalConf.MysqlConn
+
+	tx := db.Begin()
+	// 先删掉发起好友申请和同意好友申请（status=2）的记录
+	if err := tx.Exec("delete from friend where ((user_id = ? AND friend_id = ?) or (user_id = ? AND friend_id = ?))", req.Uuid, req.Friend, req.Friend, req.Uuid).Error; err != nil {
+		tx.Rollback()
+		return errors.Wrapf(config.ApiErrServer, "Error delete friend: %v", err)
+	}
+
+	friend := &Friend{
+		UserId:     req.Uuid,
+		FriendId:   req.Friend,
+		Status:     FriendStatusBlock,
+		CreateTime: time.Now(),
+		UpdateTime: time.Now(),
+	}
+	if err := tx.Save(friend).Error; err != nil {
+		tx.Rollback()
+		return errors.Wrapf(config.ApiErrServer, "Error save: %v", err)
+	}
+
+	friend = &Friend{
+		UserId:     req.Friend,
+		FriendId:   req.Uuid,
+		Status:     FriendStatusBlocked,
+		CreateTime: time.Now(),
+		UpdateTime: time.Now(),
+	}
+	if err := tx.Save(friend).Error; err != nil {
+		return errors.Wrapf(config.ApiErrServer, "Error save: %v", err)
+	}
+
+	tx.Commit()
+
+	return nil
+}
+
+func (*repo) BlackList(req reqs.GetBlackListReq) ([]user.BriefUser, error) {
+	db := config.GlobalConf.MysqlConn
+
+	querySql := `SELECT user.uuid,user.email,user.image,user.name
+				 FROM friend JOIN user ON user.uuid=friend.friend_id
+				 WHERE user_id=? AND status=?`
+
+	var users []user.BriefUser
+	if err := db.Raw(querySql, req.Uuid, FriendStatusBlock).Scan(&users).Error; err != nil {
+		return nil, errors.Wrapf(config.ApiErrServer, "Error select: %v", err)
+	}
+
+	return users, nil
+}
+
+func (*repo) BlackListRemove(req reqs.BlackListRemoveReq) error {
+	db := config.GlobalConf.MysqlConn
+
+	querySql := `DELETE FROM friend WHERE (user_id=? or friend_id=?) AND (status=? or status=?)`
+	if err := db.Exec(querySql, req.Uuid, req.Uuid, FriendStatusBlock, FriendStatusBlocked).Error; err != nil {
+		return errors.Wrapf(config.ApiErrServer, "Error delete: %v", err)
 	}
 
 	return nil

@@ -38,6 +38,20 @@ type DeleteFriendReq struct {
 	Friend string `json:"friend" binding:"required,uuid"` // 被删除的好友
 }
 
+type BlockFriendReq struct {
+	Uuid   string `json:"uuid" binding:"required,uuid"`   // 准备拉黑好友的用户
+	Friend string `json:"friend" binding:"required,uuid"` // 被拉黑的好友
+}
+
+type GetBlackListReq struct {
+	Uuid string `json:"uuid" binding:"required,uuid"`
+}
+
+type BlackListRemoveReq struct {
+	Uuid   string `json:"uuid" binding:"required,uuid"`   // 准备移出拉黑好友的用户
+	Friend string `json:"friend" binding:"required,uuid"` // 被拉黑的好友
+}
+
 type AcceptFriendApplyReq struct {
 	SenderUUID string `json:"sender_uuid" binding:"required,uuid"` // 好友请求发送者的uuid
 	TargetUUID string `json:"target_uuid" binding:"required,uuid"` // 好友请求接收者的uuid

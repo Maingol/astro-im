@@ -33,6 +33,12 @@ func InitRouter(r *gin.Engine) {
 		v1.POST("/friend/add", api.AddFriend)
 		// 删除好友
 		v1.POST("/friend/delete", api.DeleteFriend)
+		// 拉黑好友
+		v1.POST("/friend/block", api.BlockFriend)
+		// 用户查询黑名单列表
+		v1.POST("/friend/blacklist", api.GetBlackList)
+		// 移出黑名单
+		v1.POST("/friend/blacklist/remove", api.BlackListRemove)
 		// 同意好友申请
 		v1.POST("/friend/accept", api.AcceptFriendApply)
 		// 获取好友列表

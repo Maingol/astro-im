@@ -22,6 +22,8 @@ var (
 	ApiErrOnlyAdminOperate         = NewApiError(100008, "only admin is allowed to perform this operation")
 	ApiErrAdminNotGroupUser        = NewApiError(100009, "admin not group user")
 	ApiErrDeleteMemberNotGroupUser = NewApiError(100010, "delete member not group user")
+	ApiErrAlreadyBlock             = NewApiError(100011, "you have blocked the friend")
+	ApiErrAlreadyBlocked           = NewApiError(100012, "you have benn blocked by the friend")
 )
 
 // 有了这个接口，则ApiError变为error类型

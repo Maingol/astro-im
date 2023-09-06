@@ -2,6 +2,7 @@ package service
 
 import (
 	"encoding/json"
+	"fmt"
 	"gitee.com/starlink-world/astro-im/config"
 	"gitee.com/starlink-world/astro-im/internal/connect"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/friend"
@@ -42,10 +43,13 @@ func GetMsgType(content string) (int32, error) {
 
 // SendMessageToSingleFriend 将消息发送给用户
 func SendMessageToSingleFriend(req reqs.SendMessageReq) error {
+	fmt.Println("~~~~~~~~~~~~~~~~~SendMessageToSingleFriend start")
 	isFriend, err := friend.Repo.IsFriend(req.FromUuid, req.ReceiverUuid)
 	if err != nil {
 		return err
 	}
+
+	fmt.Println("~~~~~~~~~~~~~~~~~SendMessageToSingleFriend 1")
 
 	noSendToFriend := false
 	if !isFriend {
@@ -56,6 +60,8 @@ func SendMessageToSingleFriend(req reqs.SendMessageReq) error {
 		req.FromUuid, req.ReceiverUuid = req.ReceiverUuid, req.FromUuid
 	}
 
+	fmt.Println("~~~~~~~~~~~~~~~~~SendMessageToSingleFriend 2")
+
 	nowMili := time.Now().UnixMilli()
 
 	msg := &pb.Message{
@@ -65,6 +71,8 @@ func SendMessageToSingleFriend(req reqs.SendMessageReq) error {
 		Status:   pb.MessageStatus_MS_NORMAL,
 	}
 
+	fmt.Println("~~~~~~~~~~~~~~~~~SendMessageToSingleFriend 3")
+
 	var seq int64 = 0
 	// 可以认为，序列号是后端给的，自增
 	seq, err = SeqService.GetUserNext(req.ReceiverUuid)
@@ -73,6 +81,8 @@ func SendMessageToSingleFriend(req reqs.SendMessageReq) error {
 	}
 	msg.Seq = seq
 
+	fmt.Println("~~~~~~~~~~~~~~~~~SendMessageToSingleFriend 4")
+
 	snowflake := sonyflake.NewSonyflake(sonyflake.Settings{})
 	id, err := snowflake.NextID()
 	if err != nil {
@@ -80,11 +90,19 @@ func SendMessageToSingleFriend(req reqs.SendMessageReq) error {
 	}
 	msg.MessageId = int64(id) % 10000000000000000 //前端出现了精度丢失，所以保留结果后16位
 
+	fmt.Println("~~~~~~~~~~~~~~~~~SendMessageToSingleFriend 5")
+
 	// 获取发送者对应的ws连接
 	sConn := connect.GetConn(req.FromUuid)
 	if sConn != nil && !noSendToFriend {
 		sConn.Send(pb.PackageType_PT_MESSAGE, nowMili, msg, nil)
+	} else {
+		if err = repo.MessageRepo.SaveOfflineMsg(req.FromUuid, msg, nowMili); err != nil {
+			return err
+		}
 	}
+
+	fmt.Println("~~~~~~~~~~~~~~~~~SendMessageToSingleFriend 6")
 
 	// 获取接收者对应的ws连接
 	rConn := connect.GetConn(req.ReceiverUuid)
@@ -96,7 +114,11 @@ func SendMessageToSingleFriend(req reqs.SendMessageReq) error {
 		return nil
 	}
 
+	fmt.Println("~~~~~~~~~~~~~~~~~SendMessageToSingleFriend 7")
+
 	rConn.Send(pb.PackageType_PT_MESSAGE, nowMili, msg, nil)
+
+	fmt.Println("~~~~~~~~~~~~~~~~~SendMessageToSingleFriend 8")
 
 	return nil
 }

@@ -27,6 +27,13 @@ type MoreInfoUser struct {
 	Updated int64  `json:"updated"`
 }
 
+type BriefUser struct {
+	UUID  string `json:"uuid"`
+	Email string `json:"email"`
+	Image string `json:"image"`
+	Name  string `json:"name"`
+}
+
 func (User) TableName() string {
 	return "user"
 }
