@@ -72,6 +72,14 @@ func LeaveGroup(req reqs.LeaveGroupReq) error {
 	return service.SendGroupNoticeMsg(req.GUuid, &msgRule)
 }
 
+func UploadSS(req reqs.UploadSSReq) error {
+	return repo.GroupUserRepo.UploadSS(req)
+}
+
+func QuerySS(req reqs.QuerySSReq) (string, error) {
+	return repo.GroupUserRepo.QuerySS(req)
+}
+
 func AddGroupMembers(req reqs.AddGroupMembersReq) error {
 	if err := repo.GroupUserRepo.AddGroupMembers(req); err != nil {
 		return err

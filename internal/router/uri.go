@@ -69,5 +69,9 @@ func InitRouter(r *gin.Engine) {
 		v1.POST("/group/info/update", api.UpdateUserInfo)
 		// 退出群组
 		v1.POST("/group/user/leave", api.LeaveGroup)
+		// 上传密文
+		v1.POST("/group/upload/ss", api.UploadSS)
+		// 查询密文
+		v1.POST("/group/query/ss", api.QuerySS)
 	}
 }

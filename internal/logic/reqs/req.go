@@ -119,6 +119,16 @@ type LeaveGroupReq struct {
 	GUuid string `json:"g_uuid" binding:"required,uuid"` // 群组唯一uuid
 }
 
+type UploadSSReq struct {
+	GUuid string            `json:"g_uuid" binding:"required,uuid"` // 群组唯一uuid
+	Data  map[string]string `json:"data" binding:"required"`        // key:用户uuid,value:密文信息
+}
+
+type QuerySSReq struct {
+	GUuid string `json:"g_uuid" binding:"required,uuid"` // 群组唯一uuid
+	MUuid string `json:"m_uuid" binding:"required,uuid"` // 查询密文的用户uuid
+}
+
 type AddGroupMembersReq struct {
 	GUuid   string   `json:"g_uuid" binding:"required,uuid"`  // 群组唯一uuid
 	Inviter string   `json:"inviter" binding:"required,uuid"` // 邀请发起者

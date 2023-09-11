@@ -314,3 +314,27 @@ func (d *groupUserRepo) GetGroupOwner(gUuid string) (string, error) {
 
 	return oUuid, nil
 }
+
+func (d *groupUserRepo) UploadSS(req reqs.UploadSSReq) error {
+	db := config.GlobalConf.MysqlConn
+
+	for uuid, ss := range req.Data {
+		if err := db.Exec("update group_user set ss=? where g_uuid=? and user_id=?", ss, req.GUuid, uuid).Error; err != nil {
+			return errors.Wrapf(config.ApiErrServer, "Error update group_user: %v", err)
+		}
+	}
+
+	return nil
+}
+
+func (d *groupUserRepo) QuerySS(req reqs.QuerySSReq) (string, error) {
+	db := config.GlobalConf.MysqlConn
+
+	var ss string
+	querySql := "select ss from group_user where g_uuid=? and user_id=?"
+	if err := db.Raw(querySql, req.GUuid, req.MUuid).Scan(&ss).Error; err != nil {
+		return "", errors.Wrapf(config.ApiErrServer, "Error query group_user: %v", err)
+	}
+
+	return ss, nil
+}

@@ -469,7 +469,7 @@ func DisbandGroup(ctx *gin.Context) {
 // @Summary 退出群组
 // @Description
 // @Tags    群组
-// @Param   json body reqs.DisbandGroupReq true "请求体"
+// @Param   json body reqs.LeaveGroupReq true "请求体"
 // @Produce json
 // @Success 200 {object} reqs.GeneralRes "成功"
 // @Failure 400 {string} string          "参数错误"
@@ -492,6 +492,64 @@ func LeaveGroup(ctx *gin.Context) {
 		Code: http.StatusOK,
 		Msg:  http.StatusText(http.StatusOK),
 		Data: true,
+	})
+}
+
+// @Summary 上传群成员密文
+// @Description
+// @Tags    群组
+// @Param   json body reqs.UploadSSReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/group/upload/ss [POST]
+func UploadSS(ctx *gin.Context) {
+	var req reqs.UploadSSReq
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		validate.HandleValidatorError(ctx, err)
+		return
+	}
+
+	err := group_service.UploadSS(req)
+	if err != nil {
+		ctx.AbortWithError(http.StatusOK, err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, reqs.GeneralRes{
+		Code: http.StatusOK,
+		Msg:  http.StatusText(http.StatusOK),
+		Data: true,
+	})
+}
+
+// @Summary 查询群成员密文
+// @Description
+// @Tags    群组
+// @Param   json body reqs.QuerySSReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/group/query/ss [POST]
+func QuerySS(ctx *gin.Context) {
+	var req reqs.QuerySSReq
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		validate.HandleValidatorError(ctx, err)
+		return
+	}
+
+	ss, err := group_service.QuerySS(req)
+	if err != nil {
+		ctx.AbortWithError(http.StatusOK, err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, reqs.GeneralRes{
+		Code: http.StatusOK,
+		Msg:  http.StatusText(http.StatusOK),
+		Data: ss,
 	})
 }
 
