@@ -424,7 +424,7 @@ func CreateGroup(ctx *gin.Context) {
 		return
 	}
 
-	err := group_service.CreateOneGroup(req)
+	gUuid, err := group_service.CreateOneGroup(req)
 	if err != nil {
 		ctx.AbortWithError(http.StatusOK, err)
 		return
@@ -433,7 +433,7 @@ func CreateGroup(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, reqs.GeneralRes{
 		Code: http.StatusOK,
 		Msg:  http.StatusText(http.StatusOK),
-		Data: true,
+		Data: gUuid,
 	})
 }
 

@@ -12,15 +12,15 @@ import (
 )
 
 // CreateOneGroup 创建群组
-func CreateOneGroup(req reqs.CreateGroupReq) error {
+func CreateOneGroup(req reqs.CreateGroupReq) (string, error) {
 	if len(req.Members) < 2 {
-		return config.ApiErrMembersNotEnough
+		return "", config.ApiErrMembersNotEnough
 	}
 
 	group := entity.CreateGroup(req)
 
 	if err := repo.GroupRepo.Save(group); err != nil {
-		return err
+		return "", err
 	}
 
 	config.GlobalConf.AvatarTaskChan <- group.GUuid
@@ -31,7 +31,11 @@ func CreateOneGroup(req reqs.CreateGroupReq) error {
 		WhiteUuid: req.OUuid,
 	}
 
-	return service.SendGroupNoticeMsg(group.GUuid, &msgRule)
+	if err := service.SendGroupNoticeMsg(group.GUuid, &msgRule); err != nil {
+		return "", err
+	}
+
+	return group.GUuid, nil
 }
 
 func DisbandGroup(req reqs.DisbandGroupReq) error {
