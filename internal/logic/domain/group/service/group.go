@@ -76,7 +76,7 @@ func UploadSS(req reqs.UploadSSReq) error {
 	return repo.GroupUserRepo.UploadSS(req)
 }
 
-func QuerySS(req reqs.QuerySSReq) (string, error) {
+func QuerySS(req reqs.QuerySSReq) (*entity.GroupUser, error) {
 	return repo.GroupUserRepo.QuerySS(req)
 }
 

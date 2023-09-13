@@ -318,8 +318,10 @@ func (d *groupUserRepo) GetGroupOwner(gUuid string) (string, error) {
 func (d *groupUserRepo) UploadSS(req reqs.UploadSSReq) error {
 	db := config.GlobalConf.MysqlConn
 
+	updateSql := `UPDATE group_user SET ss = ?,public_key = COALESCE((SELECT public_key FROM user_file_public_key WHERE uuid = ?), '') 
+                WHERE g_uuid = ? AND user_id = ?`
 	for uuid, ss := range req.Data {
-		if err := db.Exec("update group_user set ss=? where g_uuid=? and user_id=?", ss, req.GUuid, uuid).Error; err != nil {
+		if err := db.Exec(updateSql, ss, uuid, req.GUuid, uuid).Error; err != nil {
 			return errors.Wrapf(config.ApiErrServer, "Error update group_user: %v", err)
 		}
 	}
@@ -327,14 +329,14 @@ func (d *groupUserRepo) UploadSS(req reqs.UploadSSReq) error {
 	return nil
 }
 
-func (d *groupUserRepo) QuerySS(req reqs.QuerySSReq) (string, error) {
+func (d *groupUserRepo) QuerySS(req reqs.QuerySSReq) (*entity.GroupUser, error) {
 	db := config.GlobalConf.MysqlConn
 
-	var ss string
-	querySql := "select ss from group_user where g_uuid=? and user_id=?"
-	if err := db.Raw(querySql, req.GUuid, req.MUuid).Scan(&ss).Error; err != nil {
-		return "", errors.Wrapf(config.ApiErrServer, "Error query group_user: %v", err)
+	var gu entity.GroupUser
+	querySql := "select ss,public_key from group_user where g_uuid=? and user_id=?"
+	if err := db.Raw(querySql, req.GUuid, req.MUuid).Scan(&gu).Error; err != nil {
+		return nil, errors.Wrapf(config.ApiErrServer, "Error query group_user: %v", err)
 	}
 
-	return ss, nil
+	return &gu, nil
 }

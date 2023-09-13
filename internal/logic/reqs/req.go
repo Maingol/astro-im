@@ -63,13 +63,14 @@ type GetFriendListReq struct {
 }
 
 type GetFriendListResOne struct {
-	UUID    string `json:"uuid"`
-	Email   string `json:"email"`
-	Image   string `json:"image"`
-	Name    string `json:"name"`
-	Extra   string `json:"extra"`
-	Remarks string `json:"remarks"`
-	Updated int64  `json:"updated"`
+	UUID      string `json:"uuid"`
+	Email     string `json:"email"`
+	Image     string `json:"image"`
+	Name      string `json:"name"`
+	Extra     string `json:"extra"`
+	Remarks   string `json:"remarks"`
+	Updated   int64  `json:"updated"`
+	PublicKey string `json:"public_key"`
 }
 
 type GetFriendApplyListReq struct {

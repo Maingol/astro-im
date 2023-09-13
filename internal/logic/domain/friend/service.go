@@ -1,7 +1,6 @@
 package friend
 
 import (
-	"fmt"
 	"gitee.com/starlink-world/astro-im/config"
 	"gitee.com/starlink-world/astro-im/internal/connect"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/user"
@@ -111,21 +110,17 @@ func BlackListRemove(req reqs.BlackListRemoveReq) error {
 
 // AgreeAddFriend 同意添加好友
 func AgreeAddFriend(req reqs.AcceptFriendApplyReq) error {
-	fmt.Println("~~~~~~~~~~~~~AgreeAddFriend start")
 	// 获取申请者的好友信息
 	friend, err := Repo.Get(req.SenderUUID, req.TargetUUID)
 	if err != nil {
 		return err
 	}
-	fmt.Println("~~~AgreeAddFriend~~~~~~~~~~~1~~~~~~~~~~")
 	if friend == nil {
 		return errors.Wrapf(config.ApiErrBadRequest, "[提示] 未找到对应的申请信息")
 	}
-	fmt.Println("~~~AgreeAddFriend~~~~~~~~~~~2~~~~~~~~~~")
 	if friend.Status != FriendStatusApply {
 		return nil
 	}
-	fmt.Println("~~~AgreeAddFriend~~~~~~~~~~~3~~~~~~~~~~")
 
 	// 更新申请者的好友信息
 	now := time.Now()
@@ -135,7 +130,6 @@ func AgreeAddFriend(req reqs.AcceptFriendApplyReq) error {
 	if err != nil {
 		return err
 	}
-	fmt.Println("~~~AgreeAddFriend~~~~~~~~~~~4~~~~~~~~~~")
 
 	// 添加接受者的好友信息
 	err = Repo.Save(&Friend{
@@ -149,13 +143,11 @@ func AgreeAddFriend(req reqs.AcceptFriendApplyReq) error {
 	if err != nil {
 		return err
 	}
-	fmt.Println("~~~AgreeAddFriend~~~~~~~~~~~5~~~~~~~~~~")
 
 	resp, err := user.Repo.GetUserInfoByUUID(req.TargetUUID)
 	if err != nil {
 		return err
 	}
-	fmt.Println("~~~AgreeAddFriend~~~~~~~~~~~6~~~~~~~~~~")
 
 	nickName := resp.Name
 	if resp.Name == "" {
@@ -174,15 +166,12 @@ func AgreeAddFriend(req reqs.AcceptFriendApplyReq) error {
 		Content:  content,
 		SendTime: nowMili,
 	}
-	fmt.Println("~~~AgreeAddFriend~~~~~~~~~~~7~~~~~~~~~~")
 
 	// 获取设备对应的TCP连接
 	conn := connect.GetConn(req.SenderUUID)
 	if conn == nil {
 		return nil
 	}
-
-	fmt.Println("~~~AgreeAddFriend~~~~~~~~~~~8~~~~~~~~~~")
 
 	conn.Send(pb.PackageType_PT_MESSAGE, nowMili, &message, nil)
 	return nil
