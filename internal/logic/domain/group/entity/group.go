@@ -43,6 +43,7 @@ type GroupUser struct {
 	Status     int    `json:"status"`       // 状态
 	LastAckSeq int64  `json:"last_ack_seq"` // 最后一次确认的消息id
 	Created    int64  `json:"created"`      // 创建时间
+	Ss         string `json:"string"`       // 密文
 	Updated    int64  `json:"updated"`      // 更新时间
 	UpdateType int    `gorm:"-"`            // 更新类型
 }
