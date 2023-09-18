@@ -127,17 +127,38 @@ func (*repo) GetFriends(uuid string) ([]*reqs.GetFriendListResOne, error) {
 	var friends []*reqs.GetFriendListResOne
 	sqlFunc := func(tx *gorm.DB) *gorm.DB {
 		return tx.Raw(`
-			SELECT t3.*,t4.public_key
-			FROM
-			(SELECT name,email,"" as extra,"" as remarks,image,uuid,updated
-			FROM user WHERE uuid=?
-			UNION ALL
-			SELECT t2.name,t2.email,t1.extra,t1.remarks,t2.image,t2.uuid,t2.updated
-			FROM friend AS t1
-			JOIN user t2 ON t1.friend_id=t2.uuid
-			WHERE t1.user_id=? and t2.is_del=0 and (t1.status=1 or t1.status=2)
-			) as t3 
-			LEFT JOIN user_file_public_key t4 ON t3.uuid=t4.uuid`, uuid, uuid).Scan(&friends)
+			SELECT p.*
+			FROM (
+				SELECT t3.*, t4.public_key, t4.updated AS pub_updated
+				FROM
+					(SELECT name, email, "" AS extra, "" AS remarks, image, uuid, updated
+					FROM user WHERE uuid = ?
+					UNION ALL
+					SELECT t2.name, t2.email, t1.extra, t1.remarks, t2.image, t2.uuid, t2.updated
+					FROM friend AS t1
+					JOIN user t2 ON t1.friend_id = t2.uuid
+					WHERE t1.user_id = ? AND t2.is_del = 0 AND (t1.status = 1 OR t1.status = 2)
+					) AS t3
+				LEFT JOIN user_file_public_key t4 ON t3.uuid = t4.uuid
+			) p
+			INNER JOIN (
+				SELECT uuid, MAX(pub_updated) AS max_pub_updated
+				FROM (
+					SELECT t3.uuid, t4.updated AS pub_updated
+					FROM
+						(SELECT name, email, "" AS extra, "" AS remarks, image, uuid, updated
+						FROM user WHERE uuid = ?
+						UNION ALL
+						SELECT t2.name, t2.email, t1.extra, t1.remarks, t2.image, t2.uuid, t2.updated
+						FROM friend AS t1
+						JOIN user t2 ON t1.friend_id = t2.uuid
+						WHERE t1.user_id = ? AND t2.is_del = 0 AND (t1.status = 1 OR t1.status = 2)
+						) AS t3
+					LEFT JOIN user_file_public_key t4 ON t3.uuid = t4.uuid
+				) AS temp_result
+				GROUP BY uuid
+			) max_t
+			ON p.uuid = max_t.uuid AND p.pub_updated = max_t.max_pub_updated;`, uuid, uuid, uuid, uuid).Scan(&friends)
 	}
 	err := sqlFunc(db).Error
 	if err != nil {
