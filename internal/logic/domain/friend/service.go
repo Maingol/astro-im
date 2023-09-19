@@ -15,8 +15,26 @@ type service struct{}
 
 var Service = new(service)
 
+const LimitFriendNum = 200
+
 // AddFriend 添加好友
 func AddFriend(req reqs.AddFriendReq) error {
+	num, err := Repo.FriendNum(req.SenderUUID)
+	if err != nil {
+		return err
+	}
+	if num >= LimitFriendNum {
+		return errors.Wrap(config.ApiErrSenderFriendsNumLimited, "[提示]好友请求发送者的好友数量已达上限")
+	}
+
+	num, err = Repo.FriendNum(req.TargetUUID)
+	if err != nil {
+		return err
+	}
+	if num >= LimitFriendNum {
+		return errors.Wrap(config.ApiErrTargetFriendsNumLimited, "[提示]好友请求接收者的好友数量已达上限")
+	}
+
 	friend, err := Repo.Get(req.SenderUUID, req.TargetUUID)
 	if err != nil {
 		return err
