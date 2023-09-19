@@ -11,10 +11,16 @@ import (
 	"strings"
 )
 
+const LimitGroupMemNum = 500
+
 // CreateOneGroup 创建群组
 func CreateOneGroup(req reqs.CreateGroupReq) (string, error) {
 	if len(req.Members) < 2 {
 		return "", config.ApiErrMembersNotEnough
+	}
+
+	if len(req.Members)+1 >= LimitGroupMemNum {
+		return "", config.ApiErrGroupMembersNumLimited
 	}
 
 	group := entity.CreateGroup(req)
@@ -85,6 +91,15 @@ func QuerySS(req reqs.QuerySSReq) (*entity.GroupUser, error) {
 }
 
 func AddGroupMembers(req reqs.AddGroupMembersReq) error {
+	groupInfo, err := repo.GroupRepo.Get(req.GUuid)
+	if err != nil {
+		return err
+	}
+
+	if int32(len(req.Members))+groupInfo.UserNum >= LimitGroupMemNum {
+		return config.ApiErrGroupMembersNumLimited
+	}
+
 	if err := repo.GroupUserRepo.AddGroupMembers(req); err != nil {
 		return err
 	}
