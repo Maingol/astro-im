@@ -263,6 +263,7 @@ func (c *WsConn) readPump() {
 	})
 
 	for {
+		// todo 这里报错可能直接中断程序，可能需要recover，复现方法是使用mattermost的连接管理，并本机启动17000个连接
 		_, rd, err := c.WS.NextReader()
 		if err != nil {
 			c.logSocketErr("websocket.NextReader", err)

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"gitee.com/starlink-world/astro-im/config"
 	"gitee.com/starlink-world/astro-im/pkg/util"
+	uuidpkg "github.com/google/uuid"
 	"go.uber.org/zap"
 	"net/http"
 	"sync"
@@ -19,6 +20,8 @@ var upgrader = websocket.Upgrader{
 
 // StartWSServer 启动WebSocket服务器
 func StartWSServer(wsServer *http.Server, conf *config.GlobalConfig) error {
+	//HubStart()
+
 	mux := http.NewServeMux()
 	mux.HandleFunc("/connect", handleWebSocketConnection)
 
@@ -39,15 +42,24 @@ func handleWebSocketConnection(w http.ResponseWriter, r *http.Request) {
 	uuid := query.Get("uuid")
 	token := query.Get("token")
 	source := query.Get("source")
-	logger.Debug("[handleWebSocketConnection]", zap.String("uuid", uuid), zap.String("token", token))
 
-	upgrader.CheckOrigin = func(r *http.Request) bool {
-		isPass, err := Auth(uuid, token, source)
-		if err != nil {
-			logger.Error("[handleWebSocketConnection] Auth err", zap.String("uuid", uuid), zap.Error(err))
-		}
-		return isPass
+	// 压测使用
+	if uuid == "" {
+		uuid = uuidpkg.New().String()
 	}
+	upgrader.CheckOrigin = func(r *http.Request) bool {
+		return true
+	}
+
+	//upgrader.CheckOrigin = func(r *http.Request) bool {
+	//	isPass, err := Auth(uuid, token, source)
+	//	if err != nil {
+	//		logger.Error("[handleWebSocketConnection] Auth err", zap.String("uuid", uuid), zap.Error(err))
+	//	}
+	//	return isPass
+	//}
+
+	logger.Debug("[handleWebSocketConnection]", zap.String("uuid", uuid), zap.String("token", token))
 
 	conn, err := upgrader.Upgrade(w, r, nil)
 	if err != nil {
@@ -65,7 +77,7 @@ func handleWebSocketConnection(w http.ResponseWriter, r *http.Request) {
 
 	wc.SetSessionToken(token)
 
-	SetConn(uuid, wc)
+	SetConn(wc)
 
 	DoConn(wc)
 }
@@ -86,6 +98,6 @@ func DoConn(wc *WsConn) {
 	wg.Wait()
 
 	if wc.Uuid != "" {
-		DeleteConn(wc.Uuid)
+		DeleteConn(wc)
 	}
 }
