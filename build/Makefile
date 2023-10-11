@@ -54,5 +54,3 @@ deploy-api-aws-test: linux doc
 	rsync -avP ./bin/$(Bin_File) ubuntu@$(AWS_TEST_IP):/home/ubuntu/api-service/astroim/bin
 	rsync -avP ./scripts/* ./docs ./config/setup/aws-test/*  ubuntu@$(AWS_TEST_IP):/home/ubuntu/api-service/astroim
 	ssh ubuntu@$(AWS_TEST_IP) 'cd /home/ubuntu/api-service/astroim ; sh restart.sh'
-
-rsync -avP ./connect.test  ubuntu@54.89.254.247:/home/ubuntu/api-service/astroim
