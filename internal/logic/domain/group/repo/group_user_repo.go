@@ -318,8 +318,13 @@ func (d *groupUserRepo) GetGroupOwner(gUuid string) (string, error) {
 func (d *groupUserRepo) UploadSS(req reqs.UploadSSReq) error {
 	db := config.GlobalConf.MysqlConn
 
-	updateSql := `UPDATE group_user SET ss = ?,public_key = COALESCE((SELECT public_key FROM user_file_public_key WHERE uuid = ?), '') 
-                WHERE g_uuid = ? AND user_id = ?`
+	updateSql := `UPDATE group_user SET ss = ?,public_key = COALESCE(
+					(SELECT public_key
+					FROM user_file_public_key
+					WHERE uuid = ?
+					ORDER BY created DESC
+					LIMIT 1), '') 
+				  WHERE g_uuid = ? AND user_id = ?`
 	for uuid, ss := range req.Data {
 		if err := db.Exec(updateSql, ss, uuid, req.GUuid, uuid).Error; err != nil {
 			return errors.Wrapf(config.ApiErrServer, "Error update group_user: %v", err)
