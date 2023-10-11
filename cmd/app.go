@@ -16,7 +16,7 @@ var RootFlags = []cli.Flag{
 		Name:        "conf",
 		Aliases:     nil,
 		Usage:       "Server start conf",
-		Value:       "./config/setup/local/conf_dev.toml",
+		Value:       "./config/setup/local/conf.toml",
 		Destination: &conf,
 	},
 }
