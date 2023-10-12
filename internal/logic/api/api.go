@@ -213,7 +213,7 @@ func AddFriend(ctx *gin.Context) {
 // @Success 200 {object} reqs.GeneralRes "成功"
 // @Failure 400 {string} string          "参数错误"
 // @Failure 500 {string} string          "服务错误"
-// @Router  /v1/friend/Delete [POST]
+// @Router  /v1/friend/delete [POST]
 func DeleteFriend(ctx *gin.Context) {
 	var req reqs.DeleteFriendReq
 	if err := ctx.ShouldBindJSON(&req); err != nil {
@@ -242,7 +242,7 @@ func DeleteFriend(ctx *gin.Context) {
 // @Success 200 {object} reqs.GeneralRes "成功"
 // @Failure 400 {string} string          "参数错误"
 // @Failure 500 {string} string          "服务错误"
-// @Router  /v1/friend/Block [POST]
+// @Router  /v1/friend/block [POST]
 func BlockFriend(ctx *gin.Context) {
 	var req reqs.BlockFriendReq
 	if err := ctx.ShouldBindJSON(&req); err != nil {
