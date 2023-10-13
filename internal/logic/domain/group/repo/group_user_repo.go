@@ -103,6 +103,7 @@ func (*groupUserRepo) QueryMembers(req reqs.QueryGroupMembersReq) ([]reqs.QueryG
 
 		member := reqs.QueryGroupMembersRes{
 			MemberId:    userId,
+			Email:       email,
 			DisplayName: displayName,
 			AvatarUrl:   image,
 			Type:        memberType,

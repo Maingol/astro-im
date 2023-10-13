@@ -149,6 +149,7 @@ type QueryGroupMembersReq struct {
 
 type QueryGroupMembersRes struct {
 	MemberId    string `json:"memberId"`    // 群组成员uuid
+	Email       string `json:"email"`       // 成员邮箱地址
 	DisplayName string `json:"displayName"` // 展示名称
 	AvatarUrl   string `json:"avatarUrl"`   // 头像
 	Type        int    `json:"type"`        // 成员类型 1：群管理员 2：普通成员
