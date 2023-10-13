@@ -19,7 +19,7 @@ func (*repo) FriendNum(uuid string) (int32, error) {
 	db := config.GlobalConf.MysqlConn
 	querySql := "select count(1) from friend where user_id=? and (status=1 or status=2)"
 	var num int32
-	if err := db.Exec(querySql, uuid).Scan(&num).Error; err != nil {
+	if err := db.Raw(querySql, uuid).Scan(&num).Error; err != nil {
 		return 0, errors.Wrapf(config.ApiErrServer, "Error select friend num: %v", err)
 	}
 	return num, nil
