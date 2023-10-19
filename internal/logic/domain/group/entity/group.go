@@ -29,6 +29,11 @@ type Group struct {
 	Members              []GroupUser `json:"members,omitempty" gorm:"-"` // 群组成员
 }
 
+type GroupWithMemberType struct {
+	Group
+	MemberType int32 `json:"member_type"`
+}
+
 func (Group) TableName() string {
 	return "group"
 }

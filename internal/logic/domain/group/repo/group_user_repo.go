@@ -48,7 +48,7 @@ func (*groupUserRepo) Get(groupId, userId string) (*entity.GroupUser, error) {
 		return nil, errors.Wrapf(config.ApiErrServer, "Error get member group existence: %v", err)
 	}
 	if err == gorm.ErrRecordNotFound {
-		return nil, nil
+		return &entity.GroupUser{}, nil
 	}
 	return &groupUser, nil
 }

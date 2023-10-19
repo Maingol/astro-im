@@ -662,19 +662,10 @@ func QueryGroupInfo(ctx *gin.Context) {
 		return
 	}
 
-	groupMemberInfo, err := group_service.QueryGroupMemberInfo(req)
-	if err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
-		return
-	}
-
 	ctx.JSON(http.StatusOK, reqs.GeneralRes{
 		Code: http.StatusOK,
 		Msg:  http.StatusText(http.StatusOK),
-		Data: gin.H{
-			"group_info":  groupInfo,
-			"member_info": groupMemberInfo,
-		},
+		Data: groupInfo,
 	})
 }
 

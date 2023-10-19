@@ -134,8 +134,21 @@ func QueryGroupMember(req reqs.QueryGroupMembersReq) ([]reqs.QueryGroupMembersRe
 }
 
 // QueryGroupInfo 查询群组信息
-func QueryGroupInfo(req reqs.QueryGroupInfoReq) (*entity.Group, error) {
-	return repo.GroupRepo.Get(req.GUuid)
+func QueryGroupInfo(req reqs.QueryGroupInfoReq) (*entity.GroupWithMemberType, error) {
+	group, err := repo.GroupRepo.Get(req.GUuid)
+	if err != nil {
+		return nil, err
+	}
+
+	groupUser, err := repo.GroupUserRepo.Get(req.GUuid, req.MUuid)
+	if err != nil {
+		return nil, err
+	}
+
+	return &entity.GroupWithMemberType{
+		Group:      *group,
+		MemberType: groupUser.MemberType,
+	}, nil
 }
 
 // QueryGroupMemberInfo 查询某个群成员的信息
