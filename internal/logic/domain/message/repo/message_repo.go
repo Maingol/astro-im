@@ -3,6 +3,7 @@ package repo
 import (
 	"context"
 	"gitee.com/starlink-world/astro-im/config"
+	"gitee.com/starlink-world/astro-im/internal/logic/domain/group/entity"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/group/repo"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/message/model"
 	"gitee.com/starlink-world/astro-im/internal/logic/reqs"
@@ -269,6 +270,16 @@ func (d *messageRepo) PullGroupsLastOfflineMsg(req reqs.PullGroupsLastOfflineMsg
 
 func (d *messageRepo) PullGroupsTotalOfflineMsg(req reqs.PullGroupsTotalOfflineMsgReq) (*reqs.PullGroupsTotalOfflineMsgRes, error) {
 	db := config.GlobalConf.MysqlConn
+
+	// 检查用户是否已经是群组成员
+	var gu entity.GroupUser
+	if err := db.Table("group_user").Where("g_uuid = ? AND user_id = ?", req.GUuid, req.MUuid).Scan(&gu).Error; err != nil {
+		return nil, errors.Wrapf(config.ApiErrServer, "Error checking member group existence: %v", err)
+	}
+
+	if gu.Id == 0 {
+		return nil, errors.Wrap(config.ApiErrNotGroupUser, "")
+	}
 
 	var querySql string
 	if req.LastSeq == 0 { //拉取第一页消息
