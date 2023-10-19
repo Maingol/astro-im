@@ -656,7 +656,13 @@ func QueryGroupInfo(ctx *gin.Context) {
 		return
 	}
 
-	data, err := group_service.QueryGroupInfo(req)
+	groupInfo, err := group_service.QueryGroupInfo(req)
+	if err != nil {
+		ctx.AbortWithError(http.StatusOK, err)
+		return
+	}
+
+	groupMemberInfo, err := group_service.QueryGroupMemberInfo(req)
 	if err != nil {
 		ctx.AbortWithError(http.StatusOK, err)
 		return
@@ -665,7 +671,10 @@ func QueryGroupInfo(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, reqs.GeneralRes{
 		Code: http.StatusOK,
 		Msg:  http.StatusText(http.StatusOK),
-		Data: data,
+		Data: gin.H{
+			"group_info":  groupInfo,
+			"member_info": groupMemberInfo,
+		},
 	})
 }
 

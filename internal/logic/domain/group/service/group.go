@@ -138,6 +138,11 @@ func QueryGroupInfo(req reqs.QueryGroupInfoReq) (*entity.Group, error) {
 	return repo.GroupRepo.Get(req.GUuid)
 }
 
+// QueryGroupMemberInfo 查询某个群成员的信息
+func QueryGroupMemberInfo(req reqs.QueryGroupInfoReq) (*entity.GroupUser, error) {
+	return repo.GroupUserRepo.Get(req.GUuid, req.MUuid)
+}
+
 // UpdateGroupInfo 更新群组信息
 func UpdateGroupInfo(req reqs.UpdateGroupInfoReq) error {
 	group, err := repo.GroupRepo.Update(req)

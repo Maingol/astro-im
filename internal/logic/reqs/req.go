@@ -158,6 +158,7 @@ type QueryGroupMembersRes struct {
 
 type QueryGroupInfoReq struct {
 	GUuid string `json:"g_uuid" binding:"required,uuid"` // 群组唯一uuid
+	MUuid string `json:"m_uuid" binding:"required,uuid"` // 群成员
 }
 
 type UpdateGroupInfoReq struct {

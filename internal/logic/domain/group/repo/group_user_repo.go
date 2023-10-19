@@ -38,18 +38,20 @@ var GroupUserRepo = new(groupUserRepo)
 //	return groupUsers, nil
 //}
 //
-//// Get 获取群组用户信息,用户不存在返回nil
-//func (*groupUserRepo) Get(groupId, userId int64) (*entity.GroupUser, error) {
-//	var groupUser entity.GroupUser
-//	err := db.DB.First(&groupUser, "group_id = ? and user_id = ?", groupId, userId).Error
-//	if err != nil && err != gorm.ErrRecordNotFound {
-//		return nil, gerrors.WrapError(err)
-//	}
-//	if err == gorm.ErrRecordNotFound {
-//		return nil, nil
-//	}
-//	return &groupUser, nil
-//}
+
+// Get 获取群组用户信息,用户不存在返回nil
+func (*groupUserRepo) Get(groupId, userId string) (*entity.GroupUser, error) {
+	db := config.GlobalConf.MysqlConn
+	var groupUser entity.GroupUser
+	err := db.First(&groupUser, "g_uuid = ? and user_id = ?", groupId, userId).Error
+	if err != nil && err != gorm.ErrRecordNotFound {
+		return nil, errors.Wrapf(config.ApiErrServer, "Error get member group existence: %v", err)
+	}
+	if err == gorm.ErrRecordNotFound {
+		return nil, nil
+	}
+	return &groupUser, nil
+}
 
 func (*groupUserRepo) QueryMembersUuid(gUuid string) ([]string, error) {
 	db := config.GlobalConf.MysqlConn
