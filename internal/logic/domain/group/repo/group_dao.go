@@ -26,7 +26,7 @@ func (*groupDao) Get(gUuid string) (*entity.Group, error) {
 	err := sqlFunc(db).Error
 	if err != nil {
 		if err == gorm.ErrRecordNotFound {
-			return nil, nil
+			return nil, config.ApiErrGroupNotFound
 		}
 		sqlStr := db.ToSQL(sqlFunc)
 		return nil, errors.Wrapf(config.ApiErrServer, "[提示]sql语句执行出错 sql内容：{ %s }\n[详情]%v\n", sqlStr, err)
