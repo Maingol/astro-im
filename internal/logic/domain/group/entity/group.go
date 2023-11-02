@@ -8,9 +8,10 @@ import (
 )
 
 const (
-	UpdateTypeUpdate   = 1
-	UpdateTypeDelete   = 2
-	DefaultGroupAvatar = "https://bafybeidqdamm4r6pqwebpfpzoedstp6rmlktfxoy3zfpegbksxod65dul4.ipfs.nftstorage.link/group_avatar.jpeg"
+	UpdateTypeUpdate = 1
+	UpdateTypeDelete = 2
+	//DefaultGroupAvatar = "https://bafybeidqdamm4r6pqwebpfpzoedstp6rmlktfxoy3zfpegbksxod65dul4.ipfs.nftstorage.link/group_avatar.jpeg"
+	DefaultGroupAvatar = "https://bafybeibt2uuvzwmebzdl35hcniocbkbv3h3va52b4s5o4iunsa64o6rgj4.ipfs.nftstorage.link/group_avatar.jpeg"
 )
 
 // Group 群组
