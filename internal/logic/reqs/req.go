@@ -184,9 +184,23 @@ type PullGroupsTotalOfflineMsgReq struct {
 	LastSeq int32  `json:"last_seq"`                       // 已拉取完成的最后一条seq
 }
 
+type PullGroupsPartOfflineMsgReq struct {
+	GUuid   string `json:"g_uuid" binding:"required,uuid"` // 群uuid
+	MUuid   string `json:"m_uuid" binding:"required,uuid"` // 用户uuid
+	LastSeq int32  `json:"last_seq"`                       // 已拉取完成的最后一条seq
+	MsgNum  int32  `json:"msg_num"`                        // 拉取消息的数量
+}
+
 type PullGroupsTotalOfflineMsgRes struct {
 	MsgList []*pb.Message `json:"msg_list"`
 	LastSeq int64         `json:"last_seq"`
+	HasMore bool          `json:"has_more"`
+}
+
+type PullGroupsPartOfflineMsgRes struct {
+	MsgList []*pb.Message `json:"msg_list"`
+	NextSeq *int64        `json:"next_seq"`
+	Count   int           `json:"count"`
 	HasMore bool          `json:"has_more"`
 }
 
@@ -198,4 +212,12 @@ type AckGroupMsgReq struct {
 
 type GetUserInfoReq struct {
 	UUID string `json:"uuid" binding:"required,uuid"`
+}
+
+type ReportMessageReq struct {
+	MessageID int64  `json:"message_id" binding:"required"`
+	UUID      string `json:"uuid" binding:"required,uuid"`
+	Email     string `json:"email"  binding:"required"`
+	Tag       int    `json:"tag"`
+	Reason    string `json:"reason"  binding:"required"`
 }

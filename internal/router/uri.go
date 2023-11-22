@@ -59,6 +59,8 @@ func InitRouter(r *gin.Engine) {
 		v1.POST("/group/msg/offline/last", api.PullGroupsLastOfflineMsg)
 		// 拉取单个群的所有离线消息
 		v1.POST("/group/msg/offline/total", api.PullGroupsTotalOfflineMsg)
+		// 拉取单个群的最新消息（由新到旧）
+		v1.POST("/group/msg/offline/part", api.PullGroupsPartOfflineMsg)
 		// 添加群组成员
 		v1.POST("/group/members/add", api.AddGroupMembers)
 		// 删除群成员
@@ -73,5 +75,7 @@ func InitRouter(r *gin.Engine) {
 		v1.POST("/group/upload/ss", api.UploadSS)
 		// 查询密文
 		v1.POST("/group/query/ss", api.QuerySS)
+		// 举报消息
+		v1.POST("/chat/message/report", api.ReportMessage)
 	}
 }

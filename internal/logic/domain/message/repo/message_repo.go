@@ -21,6 +21,7 @@ const (
 	OfflineMessageCache    = "IM:MESSAGE_CACHE:"
 	OfflineMessageExpire   = 7 * 24 * time.Hour
 	OfflineMessagePerBatch = 200
+	OfflineMessagePerPart  = 30
 )
 
 type messageRepo struct{}
@@ -353,5 +354,105 @@ func (d *messageRepo) PullGroupsTotalOfflineMsg(req reqs.PullGroupsTotalOfflineM
 		MsgList: msgList,
 		HasMore: count > OfflineMessagePerBatch,
 		LastSeq: lastReq,
+	}, nil
+}
+
+func (d *messageRepo) PullGroupsPartOfflineMsg(req reqs.PullGroupsPartOfflineMsgReq) (*reqs.PullGroupsPartOfflineMsgRes, error) {
+	db := config.GlobalConf.MysqlConn
+
+	// 检查用户是否已经是群组成员
+	var gu entity.GroupUser
+	if err := db.Table("group_user").Where("g_uuid = ? AND user_id = ?", req.GUuid, req.MUuid).Scan(&gu).Error; err != nil {
+		return nil, errors.Wrapf(config.ApiErrServer, "Error checking member group existence: %v", err)
+	}
+
+	if gu.Id == 0 {
+		return nil, errors.Wrap(config.ApiErrNotGroupUser, "")
+	}
+
+	var querySql string
+	var sqlFunc func(tx *gorm.DB) *gorm.DB
+
+	var lastAckSeq int64
+	querySql = `SELECT last_ack_seq FROM group_user WHERE g_uuid=? AND user_id=?`
+	sqlFunc = func(tx *gorm.DB) *gorm.DB {
+		return tx.Raw(querySql, req.GUuid, req.MUuid).Scan(&lastAckSeq)
+	}
+	if err := sqlFunc(db).Error; err != nil {
+		sqlStr := db.ToSQL(sqlFunc)
+		return nil, errors.Wrapf(config.ApiErrServer, "[提示]sql语句执行出错 sql内容：{ %s }\n[详情]%v\n", sqlStr, err)
+	}
+
+	if req.MsgNum == 0 {
+		req.MsgNum = OfflineMessagePerPart
+	}
+
+	if req.LastSeq == 0 {
+		querySql = `SELECT code, content, send_time, status, seq, message_id
+			   FROM message
+			   WHERE to_uuid=? AND code=? AND seq>?
+			   ORDER BY seq DESC
+			   LIMIT ?`
+		sqlFunc = func(tx *gorm.DB) *gorm.DB {
+			return tx.Raw(querySql, req.GUuid, pb.PushCode_PC_GROUP_MESSAGE, lastAckSeq, req.MsgNum)
+		}
+	} else {
+		querySql = `SELECT code, content, send_time, status, seq, message_id
+			   FROM message
+			   WHERE to_uuid=? AND code=? AND seq<=? AND seq>?
+			   ORDER BY seq DESC
+			   LIMIT ?`
+		sqlFunc = func(tx *gorm.DB) *gorm.DB {
+			return tx.Raw(querySql, req.GUuid, pb.PushCode_PC_GROUP_MESSAGE, req.LastSeq, lastAckSeq, req.MsgNum)
+		}
+	}
+
+	rows, err := sqlFunc(db).Rows()
+	if err != nil {
+		sqlStr := db.ToSQL(sqlFunc)
+		return nil, errors.Wrapf(config.ApiErrServer, "[提示]sql语句执行出错 sql内容：{ %s }\n[详情]%v\n", sqlStr, err)
+	}
+
+	var msgList []*pb.Message
+
+	for rows.Next() {
+		var (
+			content   []byte
+			code      int32
+			status    pb.MessageStatus
+			sendTime  time.Time
+			seq       int64
+			messageID int64
+		)
+		if err = rows.Scan(&code, &content, &sendTime, &status, &seq, &messageID); err != nil {
+			return nil, errors.Wrapf(config.ApiErrServer, "[提示]rows.Scan err：\n[详情]%v\n", err)
+		}
+
+		msgList = append(msgList, &pb.Message{
+			MessageId: messageID,
+			Code:      code,
+			Content:   content,
+			Seq:       seq,
+			SendTime:  sendTime.UnixMilli(),
+			Status:    status,
+		})
+	}
+
+	var nextSeq *int64
+	var hasMore bool
+	if len(msgList) == 0 {
+		nextSeq = nil
+		hasMore = false
+	} else {
+		s := msgList[len(msgList)-1].Seq - 1
+		nextSeq = &s
+		hasMore = *nextSeq != lastAckSeq
+	}
+
+	return &reqs.PullGroupsPartOfflineMsgRes{
+		MsgList: msgList,
+		Count:   len(msgList),
+		NextSeq: nextSeq,
+		HasMore: hasMore,
 	}, nil
 }

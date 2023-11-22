@@ -202,3 +202,7 @@ func PullGroupsLastOfflineMsg(req reqs.PullGroupsLastOfflineMsgReq) ([]reqs.Pull
 func PullGroupsTotalOfflineMsg(req reqs.PullGroupsTotalOfflineMsgReq) (*reqs.PullGroupsTotalOfflineMsgRes, error) {
 	return msg_repo.MessageRepo.PullGroupsTotalOfflineMsg(req)
 }
+
+func PullGroupsPartOfflineMsg(req reqs.PullGroupsPartOfflineMsgReq) (*reqs.PullGroupsPartOfflineMsgRes, error) {
+	return msg_repo.MessageRepo.PullGroupsPartOfflineMsg(req)
+}
