@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"gitee.com/starlink-world/astro-im/pkg/util"
 	"go.uber.org/zap"
-	"strings"
 	"time"
 
 	"gitee.com/starlink-world/astro-im/pkg/logger"
@@ -22,10 +21,6 @@ func LoggerToFile() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		// 开始时间
 		startTime := time.Now()
-
-		// 收集响应日志
-		blw := &CustomResponseWriter{body: bytes.NewBufferString(""), ResponseWriter: c.Writer}
-		c.Writer = blw
 
 		// 请求参数  必须放在c.Next()之前
 		reqParams := make(map[string]interface{})
@@ -52,15 +47,6 @@ func LoggerToFile() gin.HandlerFunc {
 		// 请求IP
 		clientIP := c.ClientIP()
 
-		// 请求参数
-		// reqParams := c.Request.PostForm
-
-		// 响应数据
-		resp := ""
-		if checkRespFilter(reqUri) {
-			resp = blw.body.String()
-		}
-
 		// 日志格式
 		logger.GetCtxLogger(c).Info("Gin log",
 			zap.String("time", latencyTime.String()),
@@ -69,21 +55,6 @@ func LoggerToFile() gin.HandlerFunc {
 			zap.String("uri", reqUri),
 			zap.String("client_ip", clientIP),
 			zap.Any("params", reqParams),
-			zap.Any("resp", resp),
 		)
 	}
-}
-
-func checkRespFilter(uri string) bool {
-	filterList := []string{
-		"/swagger/",
-	}
-
-	for _, v := range filterList {
-		if strings.HasPrefix(uri, v) {
-			return false
-		}
-	}
-
-	return true
 }
