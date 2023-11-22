@@ -6,6 +6,7 @@ import (
 	group_service "gitee.com/starlink-world/astro-im/internal/logic/domain/group/service"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/message/model"
 	message_service "gitee.com/starlink-world/astro-im/internal/logic/domain/message/service"
+	"gitee.com/starlink-world/astro-im/internal/logic/domain/message_report/service"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/user"
 	"gitee.com/starlink-world/astro-im/internal/logic/reqs"
 	"gitee.com/starlink-world/astro-im/pkg/proto/pb"
@@ -33,25 +34,25 @@ func SendMessageToFriend(ctx *gin.Context) {
 
 	msgType, err := message_service.GetMsgType(req.Content)
 	if err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
+		ctx.Error(err)
 		return
 	}
 
 	if msgType == int32(pb.PushCode_PC_GROUP_MESSAGE) {
 		isGroupVisible, err := gu_repo.GroupRepo.IsGroupVisible(req.ReceiverUuid)
 		if err != nil {
-			ctx.AbortWithError(http.StatusOK, err)
+			ctx.Error(err)
 			return
 		}
 
 		if !isGroupVisible {
 			if err = gu_repo.GroupRepo.SetGroupAvisible(req.ReceiverUuid); err != nil {
-				ctx.AbortWithError(http.StatusOK, err)
+				ctx.Error(err)
 				return
 			}
 
 			if err = gu_repo.GroupRepo.SetLastSeqBeforeVisible(req.ReceiverUuid); err != nil {
-				ctx.AbortWithError(http.StatusOK, err)
+				ctx.Error(err)
 				return
 			}
 
@@ -62,13 +63,13 @@ func SendMessageToFriend(ctx *gin.Context) {
 			}
 
 			if err = message_service.SendGroupNoticeMsg(req.ReceiverUuid, &msgRule); err != nil {
-				ctx.AbortWithError(http.StatusOK, err)
+				ctx.Error(err)
 				return
 			}
 		}
 
 		if err = message_service.SendMessageToGroup(req, nil); err != nil {
-			ctx.AbortWithError(http.StatusOK, err)
+			ctx.Error(err)
 			return
 		}
 
@@ -82,7 +83,7 @@ func SendMessageToFriend(ctx *gin.Context) {
 	}
 
 	if err := message_service.SendMessageToSingleFriend(req); err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
+		ctx.Error(err)
 		return
 	}
 
@@ -111,7 +112,7 @@ func GetMsgList(ctx *gin.Context) {
 
 	data, err := message_service.GetMessageList(req)
 	if err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
+		ctx.Error(err)
 		return
 	}
 
@@ -136,7 +137,7 @@ func GetOfflineMsgList(ctx *gin.Context) {
 
 	data, err := message_service.GetOfflineMsg(req)
 	if err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
+		ctx.Error(err)
 		return
 	}
 
@@ -165,7 +166,7 @@ func SearchFriend(ctx *gin.Context) {
 
 	data, err := user.SearchFriendByEmail(req)
 	if err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
+		ctx.Error(err)
 		return
 	}
 
@@ -194,7 +195,7 @@ func AddFriend(ctx *gin.Context) {
 
 	err := friend.AddFriend(req)
 	if err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
+		ctx.Error(err)
 		return
 	}
 
@@ -223,7 +224,7 @@ func DeleteFriend(ctx *gin.Context) {
 
 	err := friend.DeleteFriend(req)
 	if err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
+		ctx.Error(err)
 		return
 	}
 
@@ -252,7 +253,7 @@ func BlockFriend(ctx *gin.Context) {
 
 	err := friend.BlockFriend(req)
 	if err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
+		ctx.Error(err)
 		return
 	}
 
@@ -281,7 +282,7 @@ func GetBlackList(ctx *gin.Context) {
 
 	data, err := friend.GetBlackList(req)
 	if err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
+		ctx.Error(err)
 		return
 	}
 
@@ -310,7 +311,7 @@ func BlackListRemove(ctx *gin.Context) {
 
 	err := friend.BlackListRemove(req)
 	if err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
+		ctx.Error(err)
 		return
 	}
 
@@ -339,7 +340,7 @@ func AcceptFriendApply(ctx *gin.Context) {
 
 	err := friend.AgreeAddFriend(req)
 	if err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
+		ctx.Error(err)
 		return
 	}
 
@@ -368,7 +369,7 @@ func GetFriendList(ctx *gin.Context) {
 
 	friends, err := friend.GetFriendsInfo(req)
 	if err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
+		ctx.Error(err)
 		return
 	}
 
@@ -397,7 +398,7 @@ func GetFriendApplyList(ctx *gin.Context) {
 
 	friends, err := friend.GetFriendsApplyInfo(req)
 	if err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
+		ctx.Error(err)
 		return
 	}
 
@@ -426,7 +427,7 @@ func CreateGroup(ctx *gin.Context) {
 
 	gUuid, err := group_service.CreateOneGroup(req)
 	if err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
+		ctx.Error(err)
 		return
 	}
 
@@ -455,7 +456,7 @@ func DisbandGroup(ctx *gin.Context) {
 
 	err := group_service.DisbandGroup(req)
 	if err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
+		ctx.Error(err)
 		return
 	}
 
@@ -484,7 +485,7 @@ func LeaveGroup(ctx *gin.Context) {
 
 	err := group_service.LeaveGroup(req)
 	if err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
+		ctx.Error(err)
 		return
 	}
 
@@ -513,7 +514,7 @@ func UploadSS(ctx *gin.Context) {
 
 	err := group_service.UploadSS(req)
 	if err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
+		ctx.Error(err)
 		return
 	}
 
@@ -542,7 +543,7 @@ func QuerySS(ctx *gin.Context) {
 
 	ss, err := group_service.QuerySS(req)
 	if err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
+		ctx.Error(err)
 		return
 	}
 
@@ -571,7 +572,7 @@ func AddGroupMembers(ctx *gin.Context) {
 
 	err := group_service.AddGroupMembers(req)
 	if err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
+		ctx.Error(err)
 		return
 	}
 
@@ -600,7 +601,7 @@ func DeleteGroupMember(ctx *gin.Context) {
 
 	err := group_service.DeleteGroupMember(req)
 	if err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
+		ctx.Error(err)
 		return
 	}
 
@@ -629,7 +630,7 @@ func QueryGroupMembers(ctx *gin.Context) {
 
 	data, err := group_service.QueryGroupMember(req)
 	if err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
+		ctx.Error(err)
 		return
 	}
 
@@ -658,7 +659,7 @@ func QueryGroupInfo(ctx *gin.Context) {
 
 	groupInfo, err := group_service.QueryGroupInfo(req)
 	if err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
+		ctx.Error(err)
 		return
 	}
 
@@ -687,7 +688,7 @@ func UpdateUserInfo(ctx *gin.Context) {
 
 	err := group_service.UpdateGroupInfo(req)
 	if err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
+		ctx.Error(err)
 		return
 	}
 
@@ -716,7 +717,7 @@ func PullGroupsLastOfflineMsg(ctx *gin.Context) {
 
 	data, err := group_service.PullGroupsLastOfflineMsg(req)
 	if err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
+		ctx.Error(err)
 		return
 	}
 
@@ -745,7 +746,36 @@ func PullGroupsTotalOfflineMsg(ctx *gin.Context) {
 
 	data, err := group_service.PullGroupsTotalOfflineMsg(req)
 	if err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
+		ctx.Error(err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, reqs.GeneralRes{
+		Code: http.StatusOK,
+		Msg:  http.StatusText(http.StatusOK),
+		Data: data,
+	})
+}
+
+// @Summary 拉取单个群的最新消息（由新到旧）
+// @Description
+// @Tags    群组
+// @Param   json body reqs.PullGroupsPartOfflineMsgReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/group/msg/offline/part [POST]
+func PullGroupsPartOfflineMsg(ctx *gin.Context) {
+	var req reqs.PullGroupsPartOfflineMsgReq
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		validate.HandleValidatorError(ctx, err)
+		return
+	}
+
+	data, err := group_service.PullGroupsPartOfflineMsg(req)
+	if err != nil {
+		ctx.Error(err)
 		return
 	}
 
@@ -774,7 +804,7 @@ func AckGroupMsg(ctx *gin.Context) {
 
 	err := gu_repo.GroupUserRepo.AckGroupMsg(req.GUuid, req.UserId, req.Seq)
 	if err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
+		ctx.Error(err)
 		return
 	}
 
@@ -803,7 +833,7 @@ func GetUserInfo(ctx *gin.Context) {
 
 	data, err := user.GetUserInfo(req)
 	if err != nil {
-		ctx.AbortWithError(http.StatusOK, err)
+		ctx.Error(err)
 		return
 	}
 
@@ -811,5 +841,34 @@ func GetUserInfo(ctx *gin.Context) {
 		Code: http.StatusOK,
 		Msg:  http.StatusText(http.StatusOK),
 		Data: data,
+	})
+}
+
+// @Summary 举报消息
+// @Description
+// @Tags    消息
+// @Param   json body reqs.SendMessageReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/chat/message/report [POST]
+func ReportMessage(ctx *gin.Context) {
+	var req reqs.ReportMessageReq
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		validate.HandleValidatorError(ctx, err)
+		return
+	}
+
+	err := service.ReportMessage(req)
+	if err != nil {
+		ctx.Error(err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, reqs.GeneralRes{
+		Code: http.StatusOK,
+		Msg:  http.StatusText(http.StatusOK),
+		Data: true,
 	})
 }
