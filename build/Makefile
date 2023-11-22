@@ -9,6 +9,8 @@ BUILD_CMD_USER_PATH = './build/bin/cmd-user'
 Bin_File := ${ROOT_NAME}-linux-amd64
 
 AWS_TEST_IP := 54.89.254.247
+HETZNER_TEST_IP := 5.78.28.90
+AWS_PROD_IP := 18.170.56.255
 
 linux:
 	@echo "start build for linux..."
@@ -54,3 +56,18 @@ deploy-api-aws-test: linux doc
 	rsync -avP ./bin/$(Bin_File) ubuntu@$(AWS_TEST_IP):/home/ubuntu/api-service/astroim/bin
 	rsync -avP ./scripts/* ./docs ./config/setup/aws-test/*  ubuntu@$(AWS_TEST_IP):/home/ubuntu/api-service/astroim
 	ssh ubuntu@$(AWS_TEST_IP) 'cd /home/ubuntu/api-service/astroim ; sh restart.sh'
+
+#make deploy-hetzner-test -f ./build/Makefile
+deploy-hetzner-test: linux doc
+	ssh root@$(HETZNER_TEST_IP) rm -rf /root/api-service/astroim/bin/$(Bin_File)
+	rsync -avP ./bin/$(Bin_File) root@$(HETZNER_TEST_IP):/root/api-service/astroim/bin
+	rsync -avP ./scripts/* ./docs ./config/setup/hetzner-test/*  root@$(HETZNER_TEST_IP):/root/api-service/astroim
+	ssh root@$(HETZNER_TEST_IP) 'cd /root/api-service/astroim ; sh restart.sh'
+
+#make deploy-api-aws-prod -f ./build/Makefile
+deploy-api-aws-prod: linux doc
+	ssh ubuntu@$(AWS_PROD_IP) rm -rf /home/ubuntu/api-service/astroim/bin/$(Bin_File)
+	rsync -avP ./bin/$(Bin_File) ubuntu@$(AWS_PROD_IP):/home/ubuntu/api-service/astroim/bin
+	rsync -avP ./scripts/* ./docs ./config/setup/aws-prod/*  ubuntu@$(AWS_PROD_IP):/home/ubuntu/api-service/astroim
+	ssh ubuntu@$(AWS_PROD_IP) 'cd /home/ubuntu/api-service/astroim ; sh restart.sh'
+
