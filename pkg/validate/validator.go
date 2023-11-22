@@ -12,7 +12,6 @@ import (
 	en_translations "github.com/go-playground/validator/v10/translations/en"
 	zh_translations "github.com/go-playground/validator/v10/translations/zh"
 	"github.com/pkg/errors"
-	"net/http"
 	"reflect"
 	"strings"
 )
@@ -76,7 +75,7 @@ func HandleValidatorError(ctx *gin.Context, err error) {
 
 	config.ApiErrBadRequest.Data = dataInfo
 	errWithStack := errors.Wrapf(config.ApiErrBadRequest, "[提示]检查请求参数\n[详情]%v\n", errDetail)
-	ctx.AbortWithError(http.StatusOK, errWithStack)
+	ctx.Error(errWithStack)
 	return
 }
 
