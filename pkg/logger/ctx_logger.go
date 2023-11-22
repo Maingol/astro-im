@@ -26,6 +26,11 @@ func (l *CtxLogger) Errorf(template string, args ...interface{}) {
 	l.ALogger.Sugar().Errorf(template, args...)
 }
 
+func (l *CtxLogger) Debugf(template string, args ...interface{}) {
+	template = fmt.Sprintf("log_id: %v%v", l.LogId, template)
+	l.ALogger.Sugar().Debugf(template, args...)
+}
+
 func (l *CtxLogger) Info(msg string, fields ...zapcore.Field) {
 	fields = append(fields, zap.Int64("log_id", l.LogId))
 	l.ALogger.Info(msg, fields...)
