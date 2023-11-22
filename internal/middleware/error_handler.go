@@ -17,10 +17,16 @@ func ErrHandler() gin.HandlerFunc {
 			// 获取ginError对象中的Err成员——携带堆栈信息
 			stackErr := ginError.Err
 			ctxLogger := logger.GetCtxLogger(c)
-			ctxLogger.Errorf("\n---------堆栈跟踪信息---------\n[根因]%+v\n---------堆栈跟踪信息结束---------\n", stackErr)
 
 			var apiErr *config.ApiError
 			errors.As(stackErr, &apiErr)
+
+			if apiErr.Code >= http.StatusInternalServerError && apiErr.Code <= http.StatusNetworkAuthenticationRequired {
+				ctxLogger.Errorf("\n---------堆栈跟踪信息---------\n[根因]%+v\n---------堆栈跟踪信息结束---------\n", stackErr)
+			} else {
+				ctxLogger.Debugf("\n---------堆栈跟踪信息---------\n[根因]%+v\n---------堆栈跟踪信息结束---------\n", stackErr)
+			}
+
 			c.JSON(http.StatusOK, apiErr)
 			return
 		}
