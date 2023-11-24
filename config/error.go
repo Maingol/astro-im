@@ -23,7 +23,7 @@ var (
 	ApiErrAdminNotGroupUser        = NewApiError(100009, "admin not group user")
 	ApiErrDeleteMemberNotGroupUser = NewApiError(100010, "delete member not group user")
 	ApiErrAlreadyBlock             = NewApiError(100011, "you have blocked the friend")
-	ApiErrAlreadyBlocked           = NewApiError(100012, "you have benn blocked by the friend")
+	ApiErrAlreadyBlocked           = NewApiError(100012, "you have been blocked by the friend")
 	ApiErrSenderFriendsNumLimited  = NewApiError(100013, "your friends num is limited")
 	ApiErrTargetFriendsNumLimited  = NewApiError(100014, "target friends num is limited")
 	ApiErrGroupMembersNumLimited   = NewApiError(100015, "group members num is limited")
