@@ -13,6 +13,7 @@ func ReportMessage(req reqs.ReportMessageReq) error {
 	return repo.MessageReportRepo.ReportMessage(model.MessageReport{
 		MessageID:  req.MessageID,
 		UUID:       req.UUID,
+		TargetUUID: req.TargetUUID,
 		Email:      req.Email,
 		Tag:        req.Tag,
 		Reason:     req.Reason,
