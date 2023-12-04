@@ -217,7 +217,7 @@ type GetUserInfoReq struct {
 type ReportMessageReq struct {
 	MessageID  int64  `json:"message_id"`
 	UUID       string `json:"uuid" binding:"required,uuid"`
-	TargetUUID string `json:"target_uuid" binding:"uuid"`
+	TargetUUID string `json:"target_uuid"`
 	Email      string `json:"email"  binding:"required"`
 	Tag        int    `json:"tag"`
 	Reason     string `json:"reason"  binding:"required"`
