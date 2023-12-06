@@ -5,6 +5,7 @@ import (
 	"gitee.com/starlink-world/astro-im/pkg/logger"
 	"github.com/gin-gonic/gin"
 	"github.com/pkg/errors"
+	"go.uber.org/zap"
 	"net/http"
 )
 
@@ -22,9 +23,9 @@ func ErrHandler() gin.HandlerFunc {
 			errors.As(stackErr, &apiErr)
 
 			if apiErr.Code >= http.StatusInternalServerError && apiErr.Code <= http.StatusNetworkAuthenticationRequired {
-				ctxLogger.Errorf("\n---------堆栈跟踪信息---------\n[根因]%+v\n---------堆栈跟踪信息结束---------\n", stackErr)
+				ctxLogger.Error("server side api err", zap.Error(stackErr))
 			} else {
-				ctxLogger.Debugf("\n---------堆栈跟踪信息---------\n[根因]%+v\n---------堆栈跟踪信息结束---------\n", stackErr)
+				ctxLogger.Debug("user side api err", zap.Error(stackErr))
 			}
 
 			c.JSON(http.StatusOK, apiErr)

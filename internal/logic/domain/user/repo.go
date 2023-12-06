@@ -3,7 +3,6 @@ package user
 import (
 	"gitee.com/starlink-world/astro-im/config"
 	"github.com/pkg/errors"
-
 	"gorm.io/gorm"
 )
 

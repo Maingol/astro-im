@@ -7,6 +7,7 @@
     https_pem = "./build/example.com+5.pem"
     https_key = "./build/example.com+5-key.pem"
     swag_ip = "http://127.0.0.1"
+    log_to_console = true
 
 [mysql]
     [mysql.user]

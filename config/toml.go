@@ -8,15 +8,16 @@ type CToml struct {
 
 // 服务配置
 type DomainConf struct {
-	Mode      string `yaml:"mode" toml:"mode"` // debug/test/release
-	HttpAddr  string `yaml:"http_addr" toml:"http_addr"`
-	WsAddr    string `yaml:"ws_addr" toml:"ws_addr"`
-	Timezone  string `yaml:"timezone" toml:"timezone"` // 时区格式：UTC、PRC、Asia/Calcutta 、Asia/Kolkata
-	Domain    string `yaml:"domain" toml:"domain"`
-	SwagIP    string `yaml:"swag_ip" toml:"swag_ip"`
-	HttpsMode bool   `toml:"https_mode"`
-	HttpsPem  string `toml:"https_pem"`
-	HttpsKey  string `toml:"https_key"`
+	Mode         string `yaml:"mode" toml:"mode"` // debug/test/release
+	HttpAddr     string `yaml:"http_addr" toml:"http_addr"`
+	WsAddr       string `yaml:"ws_addr" toml:"ws_addr"`
+	Timezone     string `yaml:"timezone" toml:"timezone"` // 时区格式：UTC、PRC、Asia/Calcutta 、Asia/Kolkata
+	Domain       string `yaml:"domain" toml:"domain"`
+	SwagIP       string `yaml:"swag_ip" toml:"swag_ip"`
+	HttpsMode    bool   `toml:"https_mode"`
+	HttpsPem     string `toml:"https_pem"`
+	HttpsKey     string `toml:"https_key"`
+	LogToConsole bool   `toml:"log_to_console"`
 }
 
 type MysqlConf struct {
