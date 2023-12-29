@@ -136,6 +136,12 @@ type AddGroupMembersReq struct {
 	Members []string `json:"members" binding:"required"`      // 待添加成员列表
 }
 
+type GenerateQRCodeReq struct {
+	GUuid   string `json:"g_uuid" binding:"required,uuid"`  // 群组唯一uuid
+	Inviter string `json:"inviter" binding:"required,uuid"` // 邀请发起者
+	Size    int    `json:"size"`                            // 二维码图片大小
+}
+
 type DeleteGroupMemberReq struct {
 	GUuid   string   `json:"g_uuid" binding:"required,uuid"` // 群组唯一uuid
 	Admin   string   `json:"admin" binding:"required,uuid"`  // 群主uuid

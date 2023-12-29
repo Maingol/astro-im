@@ -61,6 +61,10 @@ func InitRouter(r *gin.Engine) {
 		v1.POST("/group/msg/offline/total", api.PullGroupsTotalOfflineMsg)
 		// 拉取单个群的最新消息（由新到旧）
 		v1.POST("/group/msg/offline/part", api.PullGroupsPartOfflineMsg)
+		// 生成群二维码
+		v1.POST("/group/genqrcode", api.GenerateQRCode)
+		// 扫描群二维码
+		v1.POST("/group/scanqrcode", api.ScanQRCode)
 		// 添加群组成员
 		v1.POST("/group/members/add", api.AddGroupMembers)
 		// 删除群成员

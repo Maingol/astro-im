@@ -1,6 +1,8 @@
 package service
 
 import (
+	"bytes"
+	"encoding/json"
 	"gitee.com/starlink-world/astro-im/config"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/group/entity"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/group/repo"
@@ -8,7 +10,15 @@ import (
 	msg_repo "gitee.com/starlink-world/astro-im/internal/logic/domain/message/repo"
 	"gitee.com/starlink-world/astro-im/internal/logic/domain/message/service"
 	"gitee.com/starlink-world/astro-im/internal/logic/reqs"
+	"github.com/gin-gonic/gin"
+	"github.com/makiuchi-d/gozxing"
+	zx_qrcode "github.com/makiuchi-d/gozxing/qrcode"
+	"github.com/pkg/errors"
+	"github.com/skip2/go-qrcode"
+	"image"
+	"image/png"
 	"strings"
+	"time"
 )
 
 const LimitGroupMemNum = 500
@@ -88,6 +98,86 @@ func UploadSS(req reqs.UploadSSReq) error {
 
 func QuerySS(req reqs.QuerySSReq) (*entity.GroupUser, error) {
 	return repo.GroupUserRepo.QuerySS(req)
+}
+
+// 定义一个结构体用于保存二维码生成时间和有效期
+type QRCodeInfo struct {
+	Guuid       string        `json:"guuid"`
+	Inviter     string        `json:"inviter"`
+	GeneratedAt time.Time     `json:"generated_at"` // 生成时间
+	Expiration  time.Duration `json:"expiration"`   // 有效期
+}
+
+func GenQRCode(req reqs.GenerateQRCodeReq) ([]byte, error) {
+	// 将size参数转换为int类型
+	if req.Size == 0 {
+		req.Size = 256
+	}
+
+	codeInfo := QRCodeInfo{
+		Guuid:       req.GUuid,
+		Inviter:     req.Inviter,
+		GeneratedAt: time.Now(),
+		Expiration:  time.Hour * 24 * 7, //二维码7天过期
+	}
+	codeInfoData, _ := json.Marshal(codeInfo)
+
+	// 生成二维码图片
+	qr, err := qrcode.New(string(codeInfoData), qrcode.Medium)
+	if err != nil {
+		return nil, errors.Wrap(config.ApiErrServer, err.Error())
+	}
+	qr.DisableBorder = true
+	img := qr.Image(req.Size)
+
+	// 将图片存储为PNG格式
+	buffer := new(bytes.Buffer)
+	err = png.Encode(buffer, img)
+	if err != nil {
+		return nil, errors.Wrap(config.ApiErrServer, err.Error())
+	}
+
+	return buffer.Bytes(), nil
+}
+
+func ScanQRCode(c *gin.Context) (*QRCodeInfo, error) {
+	// 读取上传的图片文件
+	file, err := c.FormFile("files")
+	if err != nil {
+		return nil, errors.Wrap(config.ApiErrBadRequest, err.Error())
+	}
+
+	// 打开上传的文件
+	f, err := file.Open()
+	if err != nil {
+		return nil, errors.Wrap(config.ApiErrServer, err.Error())
+	}
+	defer f.Close()
+
+	img, _, err := image.Decode(f)
+	if err != nil {
+		return nil, errors.Wrap(config.ApiErrServer, err.Error())
+	}
+	bmp, err := gozxing.NewBinaryBitmapFromImage(img)
+	if err != nil {
+		return nil, errors.Wrap(config.ApiErrServer, err.Error())
+	}
+	qrReader := zx_qrcode.NewQRCodeReader()
+	result, err := qrReader.Decode(bmp, nil)
+	if result == nil || err != nil {
+		return nil, errors.Wrap(config.ApiErrServer, err.Error())
+	}
+
+	codeInfo := QRCodeInfo{}
+	if err := json.Unmarshal([]byte(result.String()), &codeInfo); err != nil {
+		return nil, errors.Wrap(config.ApiErrServer, err.Error())
+	}
+
+	if time.Since(codeInfo.GeneratedAt) > codeInfo.Expiration {
+		return nil, errors.WithStack(config.ApiErrGroupQrCodeHasExpired)
+	}
+
+	return &codeInfo, nil
 }
 
 func AddGroupMembers(req reqs.AddGroupMembersReq) error {

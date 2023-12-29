@@ -554,6 +554,56 @@ func QuerySS(ctx *gin.Context) {
 	})
 }
 
+// @Summary 生成群二维码
+// @Description
+// @Tags    群组
+// @Param   json body reqs.GenerateQRCodeReq true "请求体"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/group/genqrcode [POST]
+func GenerateQRCode(ctx *gin.Context) {
+	var req reqs.GenerateQRCodeReq
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		validate.HandleValidatorError(ctx, err)
+		return
+	}
+
+	data, err := group_service.GenQRCode(req)
+	if err != nil {
+		ctx.Error(err)
+		return
+	}
+
+	// 将图片作为响应输出给客户端
+	ctx.Data(http.StatusOK, "image/png", data)
+}
+
+// @Summary 解析群二维码
+// @Description
+// @Tags    群组
+// @Accept  multipart/form-data
+// @Param   file formData file true "files"
+// @Produce json
+// @Success 200 {object} reqs.GeneralRes "成功"
+// @Failure 400 {string} string          "参数错误"
+// @Failure 500 {string} string          "服务错误"
+// @Router  /v1/group/scanqrcode [POST]
+func ScanQRCode(ctx *gin.Context) {
+	data, err := group_service.ScanQRCode(ctx)
+	if err != nil {
+		ctx.Error(err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, reqs.GeneralRes{
+		Code: http.StatusOK,
+		Msg:  http.StatusText(http.StatusOK),
+		Data: data,
+	})
+}
+
 // @Summary 添加群组成员
 // @Description
 // @Tags    群组

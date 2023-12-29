@@ -27,6 +27,7 @@ var (
 	ApiErrSenderFriendsNumLimited  = NewApiError(100013, "your friends num is limited")
 	ApiErrTargetFriendsNumLimited  = NewApiError(100014, "target friends num is limited")
 	ApiErrGroupMembersNumLimited   = NewApiError(100015, "group members num is limited")
+	ApiErrGroupQrCodeHasExpired    = NewApiError(100016, "orcode has expired")
 )
 
 // 有了这个接口，则ApiError变为error类型
