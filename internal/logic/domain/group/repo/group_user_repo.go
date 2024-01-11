@@ -324,7 +324,7 @@ func (d *groupUserRepo) UploadSS(req reqs.UploadSSReq) error {
 	updateSql := `UPDATE group_user SET ss = ?,public_key = COALESCE(
 					(SELECT public_key
 					FROM user_file_public_key
-					WHERE uuid = ?
+					WHERE uuid = ? and source="app"
 					ORDER BY created DESC
 					LIMIT 1), '') 
 				  WHERE g_uuid = ? AND user_id = ?`
