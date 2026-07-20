@@ -1,0 +1,1800 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "contact": {}
+    },
+    "paths": {
+        "/v1/chat/message/report": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "消息"
+                ],
+                "summary": "举报消息",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.SendMessageReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/chat/msg/list": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "消息"
+                ],
+                "summary": "获取消息列表",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GetMsgListReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/chat/msg/offline": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "消息"
+                ],
+                "summary": "获取离线消息（不支持漫游）",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GetOfflineMsgListReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/chat/send/one": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "消息"
+                ],
+                "summary": "发送消息",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.SendMessageReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/friend/accept": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "好友"
+                ],
+                "summary": "同意好友申请",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.AcceptFriendApplyReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/friend/add": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "好友"
+                ],
+                "summary": "添加好友",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.AddFriendReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/friend/apply/list": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "好友"
+                ],
+                "summary": "获取好友申请列表",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GetFriendApplyListReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/friend/blacklist": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "好友"
+                ],
+                "summary": "用户查询黑名单列表",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GetBlackListReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/friend/blacklist/remove": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "好友"
+                ],
+                "summary": "移出黑名单",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.BlackListRemoveReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/friend/block": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "好友"
+                ],
+                "summary": "拉黑好友",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.BlockFriendReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/friend/delete": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "好友"
+                ],
+                "summary": "删除好友",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.DeleteFriendReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/friend/list": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "好友"
+                ],
+                "summary": "获取好友列表",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GetFriendListReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/friend/search": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "好友"
+                ],
+                "summary": "搜索好友",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.SearchFriendReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/group/create": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "群组"
+                ],
+                "summary": "创建群组",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.CreateGroupReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/group/disband": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "群组"
+                ],
+                "summary": "解散群组",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.DisbandGroupReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/group/genqrcode": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "群组"
+                ],
+                "summary": "生成群二维码",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GenerateQRCodeReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/group/info/query": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "群组"
+                ],
+                "summary": "查询群组信息",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.QueryGroupInfoReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/group/info/update": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "群组"
+                ],
+                "summary": "修改群组信息",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.UpdateGroupInfoReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/group/members/add": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "群组"
+                ],
+                "summary": "添加群组成员",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.AddGroupMembersReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/group/members/delete": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "群组"
+                ],
+                "summary": "移除群组成员",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.DeleteGroupMemberReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/group/members/query": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "群组"
+                ],
+                "summary": "查询群组成员",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.QueryGroupMembersReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/group/msg/ack": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "群组"
+                ],
+                "summary": "群消息确认",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.AckGroupMsgReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/group/msg/offline/last": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "群组"
+                ],
+                "summary": "拉取各个群的最后一条离线消息",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.PullGroupsLastOfflineMsgReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/group/msg/offline/part": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "群组"
+                ],
+                "summary": "拉取单个群的最新消息（由新到旧）",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.PullGroupsPartOfflineMsgReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/group/msg/offline/total": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "群组"
+                ],
+                "summary": "拉取单个群的所有离线消息",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.PullGroupsTotalOfflineMsgReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/group/query/ss": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "群组"
+                ],
+                "summary": "查询群成员密文",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.QuerySSReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/group/scanqrcode": {
+            "post": {
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "群组"
+                ],
+                "summary": "解析群二维码",
+                "parameters": [
+                    {
+                        "type": "file",
+                        "description": "files",
+                        "name": "file",
+                        "in": "formData",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/group/upload/ss": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "群组"
+                ],
+                "summary": "上传群成员密文",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.UploadSSReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/group/user/leave": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "群组"
+                ],
+                "summary": "退出群组",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.LeaveGroupReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/user/info/get": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "好友"
+                ],
+                "summary": "获取用户信息",
+                "parameters": [
+                    {
+                        "description": "请求体",
+                        "name": "json",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GetUserInfoReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/reqs.GeneralRes"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "服务错误",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "reqs.AcceptFriendApplyReq": {
+            "type": "object",
+            "required": [
+                "sender_uuid",
+                "target_uuid"
+            ],
+            "properties": {
+                "remarks": {
+                    "description": "备注昵称",
+                    "type": "string"
+                },
+                "sender_uuid": {
+                    "description": "好友请求发送者的uuid",
+                    "type": "string"
+                },
+                "target_uuid": {
+                    "description": "好友请求接收者的uuid",
+                    "type": "string"
+                }
+            }
+        },
+        "reqs.AckGroupMsgReq": {
+            "type": "object",
+            "required": [
+                "g_uuid",
+                "seq",
+                "user_id"
+            ],
+            "properties": {
+                "g_uuid": {
+                    "type": "string"
+                },
+                "seq": {
+                    "type": "integer"
+                },
+                "user_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "reqs.AddFriendReq": {
+            "type": "object",
+            "required": [
+                "sender_uuid",
+                "target_uuid"
+            ],
+            "properties": {
+                "reason": {
+                    "description": "申请理由",
+                    "type": "string",
+                    "maxLength": 200
+                },
+                "remarks": {
+                    "description": "备注昵称",
+                    "type": "string",
+                    "maxLength": 20
+                },
+                "sender_uuid": {
+                    "description": "好友请求发送者的uuid",
+                    "type": "string"
+                },
+                "target_uuid": {
+                    "description": "好友请求接收者的uuid",
+                    "type": "string"
+                }
+            }
+        },
+        "reqs.AddGroupMembersReq": {
+            "type": "object",
+            "required": [
+                "g_uuid",
+                "inviter",
+                "members"
+            ],
+            "properties": {
+                "g_uuid": {
+                    "description": "群组唯一uuid",
+                    "type": "string"
+                },
+                "inviter": {
+                    "description": "邀请发起者",
+                    "type": "string"
+                },
+                "members": {
+                    "description": "待添加成员列表",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "reqs.BlackListRemoveReq": {
+            "type": "object",
+            "required": [
+                "friend",
+                "uuid"
+            ],
+            "properties": {
+                "friend": {
+                    "description": "被拉黑的好友",
+                    "type": "string"
+                },
+                "uuid": {
+                    "description": "准备移出拉黑好友的用户",
+                    "type": "string"
+                }
+            }
+        },
+        "reqs.BlockFriendReq": {
+            "type": "object",
+            "required": [
+                "friend",
+                "uuid"
+            ],
+            "properties": {
+                "friend": {
+                    "description": "被拉黑的好友",
+                    "type": "string"
+                },
+                "uuid": {
+                    "description": "准备拉黑好友的用户",
+                    "type": "string"
+                }
+            }
+        },
+        "reqs.CreateGroupReq": {
+            "type": "object",
+            "required": [
+                "group_name",
+                "members",
+                "o_uuid"
+            ],
+            "properties": {
+                "extra": {
+                    "description": "附加字段",
+                    "type": "string"
+                },
+                "group_name": {
+                    "description": "群组名称",
+                    "type": "string"
+                },
+                "introduction": {
+                    "description": "群简介",
+                    "type": "string"
+                },
+                "members": {
+                    "description": "群成员，数量必须大于2",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "o_uuid": {
+                    "description": "群组创建者",
+                    "type": "string"
+                }
+            }
+        },
+        "reqs.DeleteFriendReq": {
+            "type": "object",
+            "required": [
+                "friend",
+                "uuid"
+            ],
+            "properties": {
+                "friend": {
+                    "description": "被删除的好友",
+                    "type": "string"
+                },
+                "uuid": {
+                    "description": "准备删除好友的用户",
+                    "type": "string"
+                }
+            }
+        },
+        "reqs.DeleteGroupMemberReq": {
+            "type": "object",
+            "required": [
+                "admin",
+                "g_uuid",
+                "members"
+            ],
+            "properties": {
+                "admin": {
+                    "description": "群主uuid",
+                    "type": "string"
+                },
+                "g_uuid": {
+                    "description": "群组唯一uuid",
+                    "type": "string"
+                },
+                "members": {
+                    "description": "待删除群成员列表",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "reqs.DisbandGroupReq": {
+            "type": "object",
+            "required": [
+                "g_uuid",
+                "o_uuid"
+            ],
+            "properties": {
+                "g_uuid": {
+                    "description": "群组唯一uuid",
+                    "type": "string"
+                },
+                "o_uuid": {
+                    "description": "群组创建者",
+                    "type": "string"
+                }
+            }
+        },
+        "reqs.GeneralRes": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "integer"
+                },
+                "data": {},
+                "msg": {
+                    "type": "string"
+                }
+            }
+        },
+        "reqs.GenerateQRCodeReq": {
+            "type": "object",
+            "required": [
+                "g_uuid",
+                "inviter"
+            ],
+            "properties": {
+                "g_uuid": {
+                    "description": "群组唯一uuid",
+                    "type": "string"
+                },
+                "inviter": {
+                    "description": "邀请发起者",
+                    "type": "string"
+                },
+                "size": {
+                    "description": "二维码图片大小",
+                    "type": "integer"
+                }
+            }
+        },
+        "reqs.GetBlackListReq": {
+            "type": "object",
+            "required": [
+                "uuid"
+            ],
+            "properties": {
+                "uuid": {
+                    "type": "string"
+                }
+            }
+        },
+        "reqs.GetFriendApplyListReq": {
+            "type": "object",
+            "required": [
+                "uuid"
+            ],
+            "properties": {
+                "uuid": {
+                    "type": "string"
+                }
+            }
+        },
+        "reqs.GetFriendListReq": {
+            "type": "object",
+            "required": [
+                "uuid"
+            ],
+            "properties": {
+                "uuid": {
+                    "type": "string"
+                }
+            }
+        },
+        "reqs.GetMsgListReq": {
+            "type": "object",
+            "required": [
+                "last_msg_id",
+                "uuid"
+            ],
+            "properties": {
+                "last_msg_id": {
+                    "description": "最后一条消息的唯一id",
+                    "type": "integer"
+                },
+                "uuid": {
+                    "type": "string"
+                }
+            }
+        },
+        "reqs.GetOfflineMsgListReq": {
+            "type": "object",
+            "required": [
+                "uuid"
+            ],
+            "properties": {
+                "uuid": {
+                    "description": "需要拉取离线消息的用户",
+                    "type": "string"
+                }
+            }
+        },
+        "reqs.GetUserInfoReq": {
+            "type": "object",
+            "required": [
+                "uuid"
+            ],
+            "properties": {
+                "uuid": {
+                    "type": "string"
+                }
+            }
+        },
+        "reqs.LeaveGroupReq": {
+            "type": "object",
+            "required": [
+                "g_uuid",
+                "l_uuid"
+            ],
+            "properties": {
+                "g_uuid": {
+                    "description": "群组唯一uuid",
+                    "type": "string"
+                },
+                "l_uuid": {
+                    "description": "退群者uuid",
+                    "type": "string"
+                }
+            }
+        },
+        "reqs.PullGroupsLastOfflineMsgReq": {
+            "type": "object",
+            "required": [
+                "uuid"
+            ],
+            "properties": {
+                "uuid": {
+                    "description": "需要拉取离线消息的用户",
+                    "type": "string"
+                }
+            }
+        },
+        "reqs.PullGroupsPartOfflineMsgReq": {
+            "type": "object",
+            "required": [
+                "g_uuid",
+                "m_uuid"
+            ],
+            "properties": {
+                "g_uuid": {
+                    "description": "群uuid",
+                    "type": "string"
+                },
+                "last_seq": {
+                    "description": "已拉取完成的最后一条seq",
+                    "type": "integer"
+                },
+                "m_uuid": {
+                    "description": "用户uuid",
+                    "type": "string"
+                },
+                "msg_num": {
+                    "description": "拉取消息的数量",
+                    "type": "integer"
+                }
+            }
+        },
+        "reqs.PullGroupsTotalOfflineMsgReq": {
+            "type": "object",
+            "required": [
+                "g_uuid",
+                "m_uuid"
+            ],
+            "properties": {
+                "g_uuid": {
+                    "description": "群uuid",
+                    "type": "string"
+                },
+                "last_seq": {
+                    "description": "已拉取完成的最后一条seq",
+                    "type": "integer"
+                },
+                "m_uuid": {
+                    "description": "用户uuid",
+                    "type": "string"
+                }
+            }
+        },
+        "reqs.QueryGroupInfoReq": {
+            "type": "object",
+            "required": [
+                "g_uuid",
+                "m_uuid"
+            ],
+            "properties": {
+                "g_uuid": {
+                    "description": "群组唯一uuid",
+                    "type": "string"
+                },
+                "m_uuid": {
+                    "description": "群成员",
+                    "type": "string"
+                }
+            }
+        },
+        "reqs.QueryGroupMembersReq": {
+            "type": "object",
+            "required": [
+                "g_uuid",
+                "m_uuid"
+            ],
+            "properties": {
+                "g_uuid": {
+                    "description": "群组唯一uuid",
+                    "type": "string"
+                },
+                "m_uuid": {
+                    "description": "查询群组成员信息的用户uuid",
+                    "type": "string"
+                }
+            }
+        },
+        "reqs.QuerySSReq": {
+            "type": "object",
+            "required": [
+                "g_uuid",
+                "m_uuid"
+            ],
+            "properties": {
+                "g_uuid": {
+                    "description": "群组唯一uuid",
+                    "type": "string"
+                },
+                "m_uuid": {
+                    "description": "查询密文的用户uuid",
+                    "type": "string"
+                }
+            }
+        },
+        "reqs.SearchFriendReq": {
+            "type": "object",
+            "required": [
+                "email"
+            ],
+            "properties": {
+                "email": {
+                    "description": "好友的邮箱地址",
+                    "type": "string"
+                }
+            }
+        },
+        "reqs.SendMessageReq": {
+            "type": "object",
+            "required": [
+                "from_uuid",
+                "receiver_uuid"
+            ],
+            "properties": {
+                "content": {
+                    "description": "消息内容",
+                    "type": "string"
+                },
+                "from_uuid": {
+                    "description": "发送者uuid",
+                    "type": "string"
+                },
+                "receiver_uuid": {
+                    "description": "接收者uuid",
+                    "type": "string"
+                }
+            }
+        },
+        "reqs.UpdateGroupInfoReq": {
+            "type": "object",
+            "required": [
+                "g_uuid",
+                "m_uuid"
+            ],
+            "properties": {
+                "g_introduction": {
+                    "description": "群简介",
+                    "type": "string",
+                    "maxLength": 2000
+                },
+                "g_name": {
+                    "description": "群名称",
+                    "type": "string",
+                    "maxLength": 15
+                },
+                "g_uuid": {
+                    "description": "群组唯一uuid",
+                    "type": "string"
+                },
+                "m_uuid": {
+                    "description": "修改者",
+                    "type": "string"
+                }
+            }
+        },
+        "reqs.UploadSSReq": {
+            "type": "object",
+            "required": [
+                "data",
+                "g_uuid"
+            ],
+            "properties": {
+                "data": {
+                    "description": "key:用户uuid,value:密文信息",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "g_uuid": {
+                    "description": "群组唯一uuid",
+                    "type": "string"
+                }
+            }
+        }
+    }
+}

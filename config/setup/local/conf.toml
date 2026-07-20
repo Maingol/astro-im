@@ -24,7 +24,7 @@
     [redis.user]
         host = "127.0.0.1"
         port = "6379"
-        password = "28ru20jfoiwu"
+        password = ""
         default_db = 0
 
         dial_timeout_second = 2

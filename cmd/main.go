@@ -11,8 +11,8 @@ func main() {
 		Name:                   "Astro-IM Service",
 		Version:                version.FormatVersion(),
 		UseShortOptionHandling: true,
-		Flags:                  RootFlags,
-		Action:                 appRun,
+		Flags:                  RootFlags, //重点关注
+		Action:                 appRun,    //重点关注
 	}
 
 	err := app.Run(os.Args)

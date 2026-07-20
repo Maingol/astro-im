@@ -1,0 +1,12 @@
+2023:12:05-14:02:48.081464	info	connect/ws_server.go:31	websocket server start	{"addr": ":28108"}
+2023:12:05-14:02:48.082167	info	connect/http_server.go:14	http server start	{"addr": ":28106"}
+2023:12:05-14:05:22.912585	info	connect/ws_server.go:31	websocket server start	{"addr": ":28108"}
+2023:12:05-14:05:22.913345	info	connect/http_server.go:14	http server start	{"addr": ":28106"}
+2023:12:05-14:06:39.615900	info	gin@v1.9.1/context.go:174	Gin log	{"logId": 1701756399603, "time": "12.491834ms", "code": 200, "method": "POST", "uri": "/v1/friend/search", "client_ip": "127.0.0.1", "params": {"email":"2829899043@qq.com"}}
+2023:12:05-14:07:35.674076	info	cmd/app.go:34	66666
+2023:12:05-14:07:35.674740	info	connect/ws_server.go:31	websocket server start	{"addr": ":28108"}
+2023:12:05-14:07:35.675272	info	connect/http_server.go:14	http server start	{"addr": ":28106"}
+2023:12:05-14:11:11.656247	info	cmd/app.go:34	66666
+2023:12:05-14:11:15.933211	info	cmd/app.go:34	66666
+2023:12:05-14:11:15.933624	info	connect/ws_server.go:31	websocket server start	{"addr": ":28108"}
+2023:12:05-14:11:15.934147	info	connect/http_server.go:14	http server start	{"addr": ":28106"}

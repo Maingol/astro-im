@@ -1,0 +1,1188 @@
+definitions:
+  reqs.AcceptFriendApplyReq:
+    properties:
+      remarks:
+        description: 备注昵称
+        type: string
+      sender_uuid:
+        description: 好友请求发送者的uuid
+        type: string
+      target_uuid:
+        description: 好友请求接收者的uuid
+        type: string
+    required:
+    - sender_uuid
+    - target_uuid
+    type: object
+  reqs.AckGroupMsgReq:
+    properties:
+      g_uuid:
+        type: string
+      seq:
+        type: integer
+      user_id:
+        type: string
+    required:
+    - g_uuid
+    - seq
+    - user_id
+    type: object
+  reqs.AddFriendReq:
+    properties:
+      reason:
+        description: 申请理由
+        maxLength: 200
+        type: string
+      remarks:
+        description: 备注昵称
+        maxLength: 20
+        type: string
+      sender_uuid:
+        description: 好友请求发送者的uuid
+        type: string
+      target_uuid:
+        description: 好友请求接收者的uuid
+        type: string
+    required:
+    - sender_uuid
+    - target_uuid
+    type: object
+  reqs.AddGroupMembersReq:
+    properties:
+      g_uuid:
+        description: 群组唯一uuid
+        type: string
+      inviter:
+        description: 邀请发起者
+        type: string
+      members:
+        description: 待添加成员列表
+        items:
+          type: string
+        type: array
+    required:
+    - g_uuid
+    - inviter
+    - members
+    type: object
+  reqs.BlackListRemoveReq:
+    properties:
+      friend:
+        description: 被拉黑的好友
+        type: string
+      uuid:
+        description: 准备移出拉黑好友的用户
+        type: string
+    required:
+    - friend
+    - uuid
+    type: object
+  reqs.BlockFriendReq:
+    properties:
+      friend:
+        description: 被拉黑的好友
+        type: string
+      uuid:
+        description: 准备拉黑好友的用户
+        type: string
+    required:
+    - friend
+    - uuid
+    type: object
+  reqs.CreateGroupReq:
+    properties:
+      extra:
+        description: 附加字段
+        type: string
+      group_name:
+        description: 群组名称
+        type: string
+      introduction:
+        description: 群简介
+        type: string
+      members:
+        description: 群成员，数量必须大于2
+        items:
+          type: string
+        type: array
+      o_uuid:
+        description: 群组创建者
+        type: string
+    required:
+    - group_name
+    - members
+    - o_uuid
+    type: object
+  reqs.DeleteFriendReq:
+    properties:
+      friend:
+        description: 被删除的好友
+        type: string
+      uuid:
+        description: 准备删除好友的用户
+        type: string
+    required:
+    - friend
+    - uuid
+    type: object
+  reqs.DeleteGroupMemberReq:
+    properties:
+      admin:
+        description: 群主uuid
+        type: string
+      g_uuid:
+        description: 群组唯一uuid
+        type: string
+      members:
+        description: 待删除群成员列表
+        items:
+          type: string
+        type: array
+    required:
+    - admin
+    - g_uuid
+    - members
+    type: object
+  reqs.DisbandGroupReq:
+    properties:
+      g_uuid:
+        description: 群组唯一uuid
+        type: string
+      o_uuid:
+        description: 群组创建者
+        type: string
+    required:
+    - g_uuid
+    - o_uuid
+    type: object
+  reqs.GeneralRes:
+    properties:
+      code:
+        type: integer
+      data: {}
+      msg:
+        type: string
+    type: object
+  reqs.GenerateQRCodeReq:
+    properties:
+      g_uuid:
+        description: 群组唯一uuid
+        type: string
+      inviter:
+        description: 邀请发起者
+        type: string
+      size:
+        description: 二维码图片大小
+        type: integer
+    required:
+    - g_uuid
+    - inviter
+    type: object
+  reqs.GetBlackListReq:
+    properties:
+      uuid:
+        type: string
+    required:
+    - uuid
+    type: object
+  reqs.GetFriendApplyListReq:
+    properties:
+      uuid:
+        type: string
+    required:
+    - uuid
+    type: object
+  reqs.GetFriendListReq:
+    properties:
+      uuid:
+        type: string
+    required:
+    - uuid
+    type: object
+  reqs.GetMsgListReq:
+    properties:
+      last_msg_id:
+        description: 最后一条消息的唯一id
+        type: integer
+      uuid:
+        type: string
+    required:
+    - last_msg_id
+    - uuid
+    type: object
+  reqs.GetOfflineMsgListReq:
+    properties:
+      uuid:
+        description: 需要拉取离线消息的用户
+        type: string
+    required:
+    - uuid
+    type: object
+  reqs.GetUserInfoReq:
+    properties:
+      uuid:
+        type: string
+    required:
+    - uuid
+    type: object
+  reqs.LeaveGroupReq:
+    properties:
+      g_uuid:
+        description: 群组唯一uuid
+        type: string
+      l_uuid:
+        description: 退群者uuid
+        type: string
+    required:
+    - g_uuid
+    - l_uuid
+    type: object
+  reqs.PullGroupsLastOfflineMsgReq:
+    properties:
+      uuid:
+        description: 需要拉取离线消息的用户
+        type: string
+    required:
+    - uuid
+    type: object
+  reqs.PullGroupsPartOfflineMsgReq:
+    properties:
+      g_uuid:
+        description: 群uuid
+        type: string
+      last_seq:
+        description: 已拉取完成的最后一条seq
+        type: integer
+      m_uuid:
+        description: 用户uuid
+        type: string
+      msg_num:
+        description: 拉取消息的数量
+        type: integer
+    required:
+    - g_uuid
+    - m_uuid
+    type: object
+  reqs.PullGroupsTotalOfflineMsgReq:
+    properties:
+      g_uuid:
+        description: 群uuid
+        type: string
+      last_seq:
+        description: 已拉取完成的最后一条seq
+        type: integer
+      m_uuid:
+        description: 用户uuid
+        type: string
+    required:
+    - g_uuid
+    - m_uuid
+    type: object
+  reqs.QueryGroupInfoReq:
+    properties:
+      g_uuid:
+        description: 群组唯一uuid
+        type: string
+      m_uuid:
+        description: 群成员
+        type: string
+    required:
+    - g_uuid
+    - m_uuid
+    type: object
+  reqs.QueryGroupMembersReq:
+    properties:
+      g_uuid:
+        description: 群组唯一uuid
+        type: string
+      m_uuid:
+        description: 查询群组成员信息的用户uuid
+        type: string
+    required:
+    - g_uuid
+    - m_uuid
+    type: object
+  reqs.QuerySSReq:
+    properties:
+      g_uuid:
+        description: 群组唯一uuid
+        type: string
+      m_uuid:
+        description: 查询密文的用户uuid
+        type: string
+    required:
+    - g_uuid
+    - m_uuid
+    type: object
+  reqs.SearchFriendReq:
+    properties:
+      email:
+        description: 好友的邮箱地址
+        type: string
+    required:
+    - email
+    type: object
+  reqs.SendMessageReq:
+    properties:
+      content:
+        description: 消息内容
+        type: string
+      from_uuid:
+        description: 发送者uuid
+        type: string
+      receiver_uuid:
+        description: 接收者uuid
+        type: string
+    required:
+    - from_uuid
+    - receiver_uuid
+    type: object
+  reqs.UpdateGroupInfoReq:
+    properties:
+      g_introduction:
+        description: 群简介
+        maxLength: 2000
+        type: string
+      g_name:
+        description: 群名称
+        maxLength: 15
+        type: string
+      g_uuid:
+        description: 群组唯一uuid
+        type: string
+      m_uuid:
+        description: 修改者
+        type: string
+    required:
+    - g_uuid
+    - m_uuid
+    type: object
+  reqs.UploadSSReq:
+    properties:
+      data:
+        additionalProperties:
+          type: string
+        description: key:用户uuid,value:密文信息
+        type: object
+      g_uuid:
+        description: 群组唯一uuid
+        type: string
+    required:
+    - data
+    - g_uuid
+    type: object
+info:
+  contact: {}
+paths:
+  /v1/chat/message/report:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.SendMessageReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 举报消息
+      tags:
+      - 消息
+  /v1/chat/msg/list:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.GetMsgListReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 获取消息列表
+      tags:
+      - 消息
+  /v1/chat/msg/offline:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.GetOfflineMsgListReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 获取离线消息（不支持漫游）
+      tags:
+      - 消息
+  /v1/chat/send/one:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.SendMessageReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 发送消息
+      tags:
+      - 消息
+  /v1/friend/accept:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.AcceptFriendApplyReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 同意好友申请
+      tags:
+      - 好友
+  /v1/friend/add:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.AddFriendReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 添加好友
+      tags:
+      - 好友
+  /v1/friend/apply/list:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.GetFriendApplyListReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 获取好友申请列表
+      tags:
+      - 好友
+  /v1/friend/blacklist:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.GetBlackListReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 用户查询黑名单列表
+      tags:
+      - 好友
+  /v1/friend/blacklist/remove:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.BlackListRemoveReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 移出黑名单
+      tags:
+      - 好友
+  /v1/friend/block:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.BlockFriendReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 拉黑好友
+      tags:
+      - 好友
+  /v1/friend/delete:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.DeleteFriendReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 删除好友
+      tags:
+      - 好友
+  /v1/friend/list:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.GetFriendListReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 获取好友列表
+      tags:
+      - 好友
+  /v1/friend/search:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.SearchFriendReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 搜索好友
+      tags:
+      - 好友
+  /v1/group/create:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.CreateGroupReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 创建群组
+      tags:
+      - 群组
+  /v1/group/disband:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.DisbandGroupReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 解散群组
+      tags:
+      - 群组
+  /v1/group/genqrcode:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.GenerateQRCodeReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 生成群二维码
+      tags:
+      - 群组
+  /v1/group/info/query:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.QueryGroupInfoReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 查询群组信息
+      tags:
+      - 群组
+  /v1/group/info/update:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.UpdateGroupInfoReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 修改群组信息
+      tags:
+      - 群组
+  /v1/group/members/add:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.AddGroupMembersReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 添加群组成员
+      tags:
+      - 群组
+  /v1/group/members/delete:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.DeleteGroupMemberReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 移除群组成员
+      tags:
+      - 群组
+  /v1/group/members/query:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.QueryGroupMembersReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 查询群组成员
+      tags:
+      - 群组
+  /v1/group/msg/ack:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.AckGroupMsgReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 群消息确认
+      tags:
+      - 群组
+  /v1/group/msg/offline/last:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.PullGroupsLastOfflineMsgReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 拉取各个群的最后一条离线消息
+      tags:
+      - 群组
+  /v1/group/msg/offline/part:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.PullGroupsPartOfflineMsgReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 拉取单个群的最新消息（由新到旧）
+      tags:
+      - 群组
+  /v1/group/msg/offline/total:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.PullGroupsTotalOfflineMsgReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 拉取单个群的所有离线消息
+      tags:
+      - 群组
+  /v1/group/query/ss:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.QuerySSReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 查询群成员密文
+      tags:
+      - 群组
+  /v1/group/scanqrcode:
+    post:
+      consumes:
+      - multipart/form-data
+      parameters:
+      - description: files
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 解析群二维码
+      tags:
+      - 群组
+  /v1/group/upload/ss:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.UploadSSReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 上传群成员密文
+      tags:
+      - 群组
+  /v1/group/user/leave:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.LeaveGroupReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 退出群组
+      tags:
+      - 群组
+  /v1/user/info/get:
+    post:
+      parameters:
+      - description: 请求体
+        in: body
+        name: json
+        required: true
+        schema:
+          $ref: '#/definitions/reqs.GetUserInfoReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/reqs.GeneralRes'
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 服务错误
+          schema:
+            type: string
+      summary: 获取用户信息
+      tags:
+      - 好友
+swagger: "2.0"

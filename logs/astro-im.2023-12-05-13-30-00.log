@@ -1,0 +1,2 @@
+2023:12:05-13:58:46.408191	info	connect/ws_server.go:31	websocket server start	{"addr": ":28108"}
+2023:12:05-13:58:46.409171	info	connect/http_server.go:14	http server start	{"addr": ":28106"}
